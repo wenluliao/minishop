@@ -44,7 +44,7 @@ export default function Orders() {
   // FETCH ORDERS
   useEffect(() => {
     const fetchOrders =
-      async () => {
+      async (silent = false) => {
         try {
           const { data } =
             await API.get(
@@ -53,15 +53,25 @@ export default function Orders() {
 
           setOrders(data);
         } catch (error) {
-          toast.error(
-            "Failed To Load Orders"
-          );
+          if (!silent) {
+            toast.error(
+              "Failed To Load Orders"
+            );
+          }
         } finally {
           setLoading(false);
         }
       };
 
     fetchOrders();
+
+    // Poll for status updates every 60 seconds
+    const interval = setInterval(
+      () => fetchOrders(true),
+      60000
+    );
+
+    return () => clearInterval(interval);
   }, []);
 
   // CANCEL ORDER

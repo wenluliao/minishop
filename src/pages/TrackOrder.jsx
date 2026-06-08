@@ -44,7 +44,7 @@ export default function TrackOrder() {
   }
 
   const fetchOrder =
-    async () => {
+    async (silent = false) => {
       try {
         const { data } =
           await API.get(
@@ -55,17 +55,27 @@ export default function TrackOrder() {
       } catch (error) {
         console.log(error);
 
-        toast.error(
-          error?.response?.data
-            ?.message ||
-            "Failed To Load Tracking"
-        );
+        if (!silent) {
+          toast.error(
+            error?.response?.data
+              ?.message ||
+              "Failed To Load Tracking"
+          );
+        }
       } finally {
         setLoading(false);
       }
     };
 
   fetchOrder();
+
+  // Poll for status updates every 30 seconds
+  const interval = setInterval(
+    () => fetchOrder(true),
+    30000
+  );
+
+  return () => clearInterval(interval);
 }, [id]);
   //
   // LOADING
