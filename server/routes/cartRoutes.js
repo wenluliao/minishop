@@ -12,6 +12,7 @@ const {
   addToCart,
   removeFromCart,
   clearCart,
+  updateQuantity,
 } = require(
   "../controllers/cartController"
 );
@@ -28,6 +29,13 @@ router.post(
   "/",
   protect,
   addToCart
+);
+
+// UPDATE QUANTITY
+router.put(
+  "/:id",
+  protect,
+  updateQuantity
 );
 
 // REMOVE ITEM

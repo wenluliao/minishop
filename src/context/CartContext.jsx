@@ -2,8 +2,10 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -23,6 +25,33 @@ export const CartProvider = ({
 
   const [loading, setLoading] =
     useState(true);
+
+  // DEBOUNCE TIMERS FOR QUANTITY SYNC
+  const qtyTimers = useRef({});
+
+  const syncQuantity =
+    useCallback(
+      (id, quantity) => {
+        clearTimeout(
+          qtyTimers.current[id]
+        );
+
+        qtyTimers.current[id] =
+          setTimeout(async () => {
+            try {
+              await API.put(
+                `/cart/${id}`,
+                { quantity }
+              );
+            } catch (error) {
+              console.log(error);
+
+              fetchCart();
+            }
+          }, 300);
+      },
+      []
+    );
 
   //
   // FETCH CART
@@ -117,6 +146,12 @@ export const CartProvider = ({
   const removeFromCart =
     async (id) => {
       try {
+        // CANCEL PENDING QUANTITY SYNC
+        clearTimeout(
+          qtyTimers.current[id]
+        );
+        delete qtyTimers.current[id];
+
         const { data } =
           await API.delete(
             `/cart/${id}`
@@ -165,62 +200,65 @@ export const CartProvider = ({
   //
   // INCREASE QUANTITY
   //
-  const increaseQty =
-    async (id) => {
-      try {
-        const updatedItems =
-          cartItems.map(
-            (item) =>
-              item.productId ===
-              id
-                ? {
-                    ...item,
+  const increaseQty = (id) => {
+    setCartItems((prev) => {
+      const updated = prev.map(
+        (item) =>
+          item.productId === id
+            ? {
+                ...item,
+                quantity:
+                  item.quantity + 1,
+              }
+            : item
+      );
 
-                    quantity:
-                      item.quantity +
-                      1,
-                  }
-                : item
-          );
+      const item = updated.find(
+        (i) => i.productId === id
+      );
 
-        setCartItems(
-          updatedItems
+      if (item) {
+        syncQuantity(
+          id,
+          item.quantity
         );
-      } catch (error) {
-        console.log(error);
       }
-    };
+
+      return updated;
+    });
+  };
 
   //
   // DECREASE QUANTITY
   //
-  const decreaseQty =
-    async (id) => {
-      try {
-        const updatedItems =
-          cartItems.map(
-            (item) =>
-              item.productId ===
-                id &&
-              item.quantity >
-                1
-                ? {
-                    ...item,
+  const decreaseQty = (id) => {
+    setCartItems((prev) => {
+      const updated = prev.map(
+        (item) =>
+          item.productId === id &&
+          item.quantity > 1
+            ? {
+                ...item,
+                quantity:
+                  item.quantity - 1,
+              }
+            : item
+      );
 
-                    quantity:
-                      item.quantity -
-                      1,
-                  }
-                : item
-          );
+      const item = updated.find(
+        (i) => i.productId === id
+      );
 
-        setCartItems(
-          updatedItems
+      if (item) {
+        syncQuantity(
+          id,
+          item.quantity
         );
-      } catch (error) {
-        console.log(error);
       }
-    };
+
+      return updated;
+    });
+  };
 
   //
   // TOTAL PRICE
