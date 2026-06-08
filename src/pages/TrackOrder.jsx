@@ -43,9 +43,15 @@ export default function TrackOrder() {
     return;
   }
 
+  // TRACK: fetch order data
+  // only show spinner on first load
+  let isInitial = true;
+
   const fetchOrder =
     async () => {
       try {
+        if (isInitial) setLoading(true);
+
         const { data } =
           await API.get(
             `/orders/track/${id}`
@@ -55,17 +61,33 @@ export default function TrackOrder() {
       } catch (error) {
         console.log(error);
 
-        toast.error(
-          error?.response?.data
-            ?.message ||
-            "Failed To Load Tracking"
-        );
+        // only show error on first load
+        if (isInitial) {
+          toast.error(
+            error?.response?.data
+              ?.message ||
+              "Failed To Load Tracking"
+          );
+        }
       } finally {
-        setLoading(false);
+        if (isInitial) {
+          setLoading(false);
+          isInitial = false;
+        }
       }
     };
 
+  // initial fetch
   fetchOrder();
+
+  // poll every 10 seconds for status updates
+  const pollInterval = setInterval(
+    fetchOrder,
+    10000
+  );
+
+  return () =>
+    clearInterval(pollInterval);
 }, [id]);
   //
   // LOADING

@@ -82,7 +82,7 @@ export default function OrderSuccess() {
     const timer =
       setTimeout(() => {
         navigate(
-          `/track-order?id=${order._id}`
+          `/track-order/${order._id}`
         );
       }, 10000);
 
@@ -492,7 +492,7 @@ export default function OrderSuccess() {
           {/* BUTTONS */}
           <div className="grid md:grid-cols-5 gap-4 mt-12">
             <Link
-              to={`/track-order?id=${order._id}`}
+              to={`/track-order/${order._id}`}
               className="bg-blue-600 text-white py-4 rounded-2xl flex justify-center items-center gap-2"
             >
               <FaTruck />
