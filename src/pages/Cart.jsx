@@ -39,15 +39,16 @@ export default function Cart() {
       0
     );
 
-  // SAVINGS
+  // SAVINGS (ONLY COUNT ITEMS WITH REAL oldPrice)
   const totalSavings =
     cartItems.reduce(
       (total, item) =>
         total +
-        ((item.oldPrice ||
-          item.price + 500) -
-          item.price) *
-          item.quantity,
+        (item.oldPrice
+          ? (item.oldPrice -
+              item.price) *
+            item.quantity
+          : 0),
 
       0
     );
@@ -146,10 +147,9 @@ export default function Cart() {
                       </span>
 
                       <span className="text-gray-400 line-through text-xl">
-                        ₹
-                        {(item.oldPrice ||
-                          item.price +
-                            500)}
+                        {item.oldPrice
+                          ? `₹${item.oldPrice}`
+                          : ""}
                       </span>
                     </div>
 
@@ -268,18 +268,20 @@ export default function Cart() {
                   </span>
                 </div>
 
-                <div className="flex justify-between text-lg">
-                  <span>
-                    Savings
-                  </span>
+                {totalSavings > 0 && (
+                  <div className="flex justify-between text-lg">
+                    <span>
+                      Savings
+                    </span>
 
-                  <span className="text-green-600 font-semibold">
-                    ₹
-                    {
-                      totalSavings
-                    }
-                  </span>
-                </div>
+                    <span className="text-green-600 font-semibold">
+                      ₹
+                      {
+                        totalSavings
+                      }
+                    </span>
+                  </div>
+                )}
 
                 {/* TOTAL */}
                 <div className="border-t pt-6 flex justify-between text-4xl font-bold">

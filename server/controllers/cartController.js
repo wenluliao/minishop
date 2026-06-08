@@ -177,3 +177,67 @@ exports.clearCart =
       });
     }
   };
+
+//
+// UPDATE QUANTITY
+//
+exports.updateQuantity =
+  async (req, res) => {
+    try {
+      const { action } =
+        req.body;
+
+      const cart =
+        await Cart.findOne({
+          user: req.user._id,
+        });
+
+      if (!cart) {
+        return res
+          .status(404)
+          .json({
+            message:
+              "Cart Not Found",
+          });
+      }
+
+      const item =
+        cart.items.find(
+          (item) =>
+            item.productId.toString() ===
+            req.params.id
+        );
+
+      if (!item) {
+        return res
+          .status(404)
+          .json({
+            message:
+              "Item Not Found",
+          });
+      }
+
+      if (
+        action === "increase"
+      ) {
+        item.quantity += 1;
+      } else if (
+        action === "decrease"
+      ) {
+        if (item.quantity > 1) {
+          item.quantity -= 1;
+        }
+      }
+
+      await cart.save();
+
+      res.json(cart);
+    } catch (error) {
+      console.log(error);
+
+      res.status(500).json({
+        message:
+          "Server Error",
+      });
+    }
+  };

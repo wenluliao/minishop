@@ -98,10 +98,6 @@ export const CartProvider = ({
         setCartItems(
           data.items
         );
-
-        toast.success(
-          "Added To Cart"
-        );
       } catch (error) {
         console.log(error);
 
@@ -116,21 +112,36 @@ export const CartProvider = ({
   //
   const removeFromCart =
     async (id) => {
-      try {
-        const { data } =
-          await API.delete(
-            `/cart/${id}`
-          );
+      // SAVE SNAPSHOT FOR ROLLBACK
+      const prevItems =
+        [...cartItems];
 
+      try {
+        // OPTIMISTIC UPDATE: REMOVE LOALLY FIRST
         setCartItems(
-          data.items
+          (prev) =>
+            prev.filter(
+              (item) =>
+                item.productId !==
+                id
+            )
         );
 
         toast.success(
           "Removed From Cart"
         );
+
+        // THEN CALL API
+        await API.delete(
+          `/cart/${id}`
+        );
       } catch (error) {
         console.log(error);
+
+        // ROLLBACK ON FAILURE
+        setCartItems(
+          prevItems
+        );
 
         toast.error(
           "Remove Failed"
@@ -168,26 +179,56 @@ export const CartProvider = ({
   const increaseQty =
     async (id) => {
       try {
-        const updatedItems =
-          cartItems.map(
-            (item) =>
-              item.productId ===
-              id
-                ? {
-                    ...item,
-
-                    quantity:
-                      item.quantity +
-                      1,
-                  }
-                : item
-          );
-
+        // USE FUNCTIONAL UPDATE TO AVOID STALE CLOSURE
         setCartItems(
-          updatedItems
+          (prevItems) =>
+            prevItems.map(
+              (item) =>
+                item.productId ===
+                id
+                  ? {
+                      ...item,
+
+                      quantity:
+                        item.quantity +
+                        1,
+                    }
+                  : item
+            )
+        );
+
+        // PERSIST TO BACKEND
+        await API.put(
+          `/cart/${id}`,
+          {
+            action:
+              "increase",
+          }
         );
       } catch (error) {
         console.log(error);
+
+        // ROLLBACK ON ERROR
+        setCartItems(
+          (prevItems) =>
+            prevItems.map(
+              (item) =>
+                item.productId ===
+                id
+                  ? {
+                      ...item,
+
+                      quantity:
+                        item.quantity -
+                        1,
+                    }
+                  : item
+            )
+        );
+
+        toast.error(
+          "Update Failed"
+        );
       }
     };
 
@@ -196,29 +237,72 @@ export const CartProvider = ({
   //
   const decreaseQty =
     async (id) => {
+      // GUARD: CAN'T GO BELOW 1
+      const targetItem =
+        cartItems.find(
+          (item) =>
+            item.productId === id
+        );
+
+      if (
+        !targetItem ||
+        targetItem.quantity <= 1
+      ) {
+        return;
+      }
+
       try {
-        const updatedItems =
-          cartItems.map(
-            (item) =>
-              item.productId ===
-                id &&
-              item.quantity >
-                1
-                ? {
-                    ...item,
-
-                    quantity:
-                      item.quantity -
-                      1,
-                  }
-                : item
-          );
-
+        // USE FUNCTIONAL UPDATE TO AVOID STALE CLOSURE
         setCartItems(
-          updatedItems
+          (prevItems) =>
+            prevItems.map(
+              (item) =>
+                item.productId ===
+                  id &&
+                item.quantity > 1
+                  ? {
+                      ...item,
+
+                      quantity:
+                        item.quantity -
+                        1,
+                    }
+                  : item
+            )
+        );
+
+        // PERSIST TO BACKEND
+        await API.put(
+          `/cart/${id}`,
+          {
+            action:
+              "decrease",
+          }
         );
       } catch (error) {
         console.log(error);
+
+        // ROLLBACK ON ERROR
+        setCartItems(
+          (prevItems) =>
+            prevItems.map(
+              (item) =>
+                item.productId ===
+                id
+                  ? {
+                      ...item,
+
+                      quantity:
+                        item.quantity +
+                        1,
+                    }
+                  : item
+            )
+        );
+
+        toast.error(
+          "Update Failed"
+        );
       }
     };
 
