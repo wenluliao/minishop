@@ -38,6 +38,11 @@ exports.createReview = async (req, res) => {
   try {
     const { rating, comment } = req.body;
 
+    const product = await Product.findById(req.params.productId);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
     const existing = await Review.findOne({
       user: req.user._id,
       product: req.params.productId,
@@ -79,8 +84,8 @@ exports.updateReview = async (req, res) => {
       return res.status(403).json({ message: "Not authorized" });
     }
 
-    review.rating = req.body.rating || review.rating;
-    review.comment = req.body.comment || review.comment;
+    review.rating = req.body.rating ?? review.rating;
+    review.comment = req.body.comment ?? review.comment;
     await review.save();
 
     await updateProductRating(review.product);
