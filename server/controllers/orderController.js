@@ -162,6 +162,8 @@ exports.createOrder = async (
     //
     // STOCK CHECK
     //
+    const stockUpdates = [];
+
     for (const item of products) {
       const product =
         await Product.findById(
@@ -176,15 +178,35 @@ exports.createOrder = async (
         });
       }
 
+      if (product.stock <= 0) {
+        return res.status(400).json({
+          message:
+            `Sorry, "${product.title}" is out of stock. Please remove it from your cart to continue.`,
+        });
+      }
+
       if (
         product.stock <
         item.quantity
       ) {
         return res.status(400).json({
           message:
-            `${product.title} has only ${product.stock} items left`,
+            `Insufficient stock for "${product.title}". Only ${product.stock} left in stock, but you requested ${item.quantity}. Please reduce the quantity.`,
         });
       }
+
+      stockUpdates.push({
+        product,
+        quantity: item.quantity,
+      });
+    }
+
+    //
+    // DEDUCT STOCK
+    //
+    for (const { product, quantity } of stockUpdates) {
+      product.stock -= quantity;
+      await product.save();
     }
 
     //
@@ -478,9 +500,22 @@ exports.updateOrderStatus =
 
         order.deliveredAt =
           new Date();
+      }
+
+      //
+      // CANCELLED
+      //
+      if (
+        status ===
+          "Cancelled" &&
+        previousStatus !==
+          "Cancelled"
+      ) {
+        order.cancelledAt =
+          new Date();
 
         //
-        // REDUCE STOCK
+        // RESTORE STOCK
         //
         for (const item of order.products) {
           const product =
@@ -489,27 +524,10 @@ exports.updateOrderStatus =
             );
 
           if (product) {
-            product.stock =
-              Math.max(
-                0,
-                product.stock -
-                  item.quantity
-              );
-
+            product.stock += item.quantity;
             await product.save();
           }
         }
-      }
-
-      //
-      // CANCELLED
-      //
-      if (
-        status ===
-        "Cancelled"
-      ) {
-        order.cancelledAt =
-          new Date();
       }
 
       //
@@ -587,6 +605,21 @@ exports.cancelOrder =
 
       order.orderNotes =
         "Order Cancelled By User";
+
+      //
+      // RESTORE STOCK
+      //
+      for (const item of order.products) {
+        const product =
+          await Product.findById(
+            item.productId
+          );
+
+        if (product) {
+          product.stock += item.quantity;
+          await product.save();
+        }
+      }
 
       await order.save();
 
@@ -753,6 +786,53 @@ exports.verifyRazorpayPayment =
             message:
               "Payment Verification Failed",
           });
+      }
+
+      //
+      // STOCK CHECK & DEDUCT
+      //
+      const stockUpdates = [];
+
+      for (const item of orderData.products) {
+        const product =
+          await Product.findById(
+            item._id ||
+              item.productId
+          );
+
+        if (!product) {
+          return res.status(404).json({
+            message:
+              "Product Not Found. Payment received but order could not be created. Please contact support.",
+          });
+        }
+
+        if (product.stock <= 0) {
+          return res.status(400).json({
+            message:
+              `Sorry, "${product.title}" is now out of stock. Payment received but order could not be created. Please contact support for a refund.`,
+          });
+        }
+
+        if (
+          product.stock <
+          item.quantity
+        ) {
+          return res.status(400).json({
+            message:
+              `Insufficient stock for "${product.title}". Only ${product.stock} left in stock. Payment received but order could not be created. Please contact support for a refund.`,
+          });
+        }
+
+        stockUpdates.push({
+          product,
+          quantity: item.quantity,
+        });
+      }
+
+      for (const { product, quantity } of stockUpdates) {
+        product.stock -= quantity;
+        await product.save();
       }
 
       const order =

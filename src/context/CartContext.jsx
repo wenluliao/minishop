@@ -106,7 +106,9 @@ export const CartProvider = ({
         console.log(error);
 
         toast.error(
-          "Add Failed"
+          error.response?.data
+            ?.message ||
+            "Add Failed"
         );
       }
     };
@@ -168,26 +170,45 @@ export const CartProvider = ({
   const increaseQty =
     async (id) => {
       try {
-        const updatedItems =
-          cartItems.map(
-            (item) =>
-              item.productId ===
-              id
-                ? {
-                    ...item,
+        const item =
+          cartItems.find(
+            (i) =>
+              i.productId === id
+          );
 
-                    quantity:
-                      item.quantity +
-                      1,
-                  }
-                : item
+        if (!item) return;
+
+        const { data } =
+          await API.post(
+            "/cart",
+            {
+              productId:
+                item.productId,
+
+              title:
+                item.title,
+
+              price:
+                item.price,
+
+              image:
+                item.image,
+
+              quantity: 1,
+            }
           );
 
         setCartItems(
-          updatedItems
+          data.items
         );
       } catch (error) {
         console.log(error);
+
+        toast.error(
+          error.response?.data
+            ?.message ||
+            "Cannot increase quantity"
+        );
       }
     };
 

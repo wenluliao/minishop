@@ -1,4 +1,5 @@
 const Cart = require("../models/Cart");
+const Product = require("../models/Product");
 
 //
 // GET CART
@@ -68,6 +69,53 @@ exports.addToCart =
             item.productId.toString() ===
             productId
         );
+
+      //
+      // STOCK CHECK
+      //
+      const product =
+        await Product.findById(
+          productId
+        );
+
+      if (!product) {
+        return res
+          .status(404)
+          .json({
+            message:
+              "Product not found",
+          });
+      }
+
+      const currentQty =
+        existingItem
+          ? existingItem.quantity
+          : 0;
+
+      const requestedQty =
+        currentQty +
+        (quantity || 1);
+
+      if (product.stock <= 0) {
+        return res
+          .status(400)
+          .json({
+            message:
+              `Sorry, "${product.title}" is out of stock.`,
+          });
+      }
+
+      if (
+        requestedQty >
+        product.stock
+      ) {
+        return res
+          .status(400)
+          .json({
+            message:
+              `Cannot add more. "${product.title}" only has ${product.stock} in stock${currentQty > 0 ? ` and you already have ${currentQty} in your cart` : ""}.`,
+          });
+      }
 
       if (existingItem) {
         existingItem.quantity +=

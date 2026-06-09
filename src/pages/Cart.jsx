@@ -152,13 +152,6 @@ export default function Cart() {
                             500)}
                       </span>
                     </div>
-
-                    {/* STOCK */}
-                    <div className="mt-4">
-                      <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-semibold">
-                        In Stock
-                      </span>
-                    </div>
                   </div>
 
                   {/* ACTIONS */}

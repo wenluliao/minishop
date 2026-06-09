@@ -305,7 +305,9 @@ const RAZORPAY_KEY =
               );
 
               toast.error(
-                "Payment Verification Failed"
+                error.response?.data
+                  ?.message ||
+                  "Payment Verification Failed"
               );
             }
           },
