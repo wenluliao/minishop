@@ -14,6 +14,8 @@ const cartRoutes = require("./routes/cartRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const aiRoutes =
   require("./routes/aiRoutes");
+const reviewRoutes =
+  require("./routes/reviewRoutes");
 
 // Database
 connectDB();
@@ -51,6 +53,10 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/ai", aiRoutes);
+app.use(
+  "/api/reviews",
+  reviewRoutes
+);
 // 404 Route (Express 5 Safe)
 app.use((req, res) => {
   res.status(404).json({

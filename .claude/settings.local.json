@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"require\\(''./models/Review''\\); require\\(''./controllers/reviewController''\\); require\\(''./routes/reviewRoutes''\\); console.log\\(''All modules loaded OK''\\)\")"
+    ]
+  }
+}

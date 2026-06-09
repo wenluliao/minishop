@@ -29,6 +29,8 @@ import toast from "react-hot-toast";
 import API from "../services/api";
 
 import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
+import ReviewList from "../components/reviews/ReviewList";
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -37,6 +39,8 @@ export default function ProductDetails() {
 
   const { addToCart } =
     useCart();
+
+  const { user } = useAuth();
 
   // STATES
   const [loading, setLoading] =
@@ -53,6 +57,12 @@ export default function ProductDetails() {
 
   const [quantity, setQuantity] =
     useState(1);
+
+  const [reviews, setReviews] =
+    useState([]);
+
+  const [reviewSummary, setReviewSummary] =
+    useState(null);
 
   // FETCH PRODUCT
   useEffect(() => {
@@ -95,6 +105,36 @@ export default function ProductDetails() {
       };
 
     fetchProduct();
+  }, [id]);
+
+  // FETCH REVIEWS
+  const fetchReviews = async () => {
+    try {
+      const [reviewsRes, summaryRes] =
+        await Promise.all([
+          API.get(
+            `/reviews/product/${id}`
+          ),
+          API.get(
+            `/reviews/summary/${id}`
+          ),
+        ]);
+      setReviews(reviewsRes.data);
+      setReviewSummary(
+        summaryRes.data
+      );
+    } catch (error) {
+      console.error(
+        "Failed to fetch reviews:",
+        error
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      fetchReviews();
+    }
   }, [id]);
 
   // LOADING
@@ -253,15 +293,15 @@ export default function ProductDetails() {
                 <FaStar />
 
                 <span className="ml-2 font-bold">
-                  {product.rating ||
-                    4.8}
+                  {reviewSummary?.avgRating ||
+                    "—"}
                 </span>
               </div>
 
               <span className="text-gray-500">
                 (
-                {product.reviews ||
-                  124}{" "}
+                {reviewSummary?.count ||
+                  0}{" "}
                 Reviews)
               </span>
             </div>
@@ -418,6 +458,14 @@ export default function ProductDetails() {
             </div>
           </div>
         </div>
+
+        {/* REVIEWS */}
+        <ReviewList
+          reviews={reviews}
+          summary={reviewSummary}
+          productId={id}
+          onRefresh={fetchReviews}
+        />
 
         {/* RELATED */}
         <div className="mt-20">
