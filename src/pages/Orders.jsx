@@ -41,6 +41,12 @@ export default function Orders() {
   const [loading, setLoading] =
     useState(true);
 
+  const [selectedStatus, setSelectedStatus] =
+    useState("All");
+
+  const [selectedDateRange, setSelectedDateRange] =
+    useState("all");
+
   // FETCH ORDERS
   useEffect(() => {
     const fetchOrders =
@@ -156,6 +162,41 @@ const handleCancelOrder =
     }
   };
 
+  // STATUS OPTIONS
+  const statusOptions = [
+    "All",
+    "Processing",
+    "Shipped",
+    "Out For Delivery",
+    "Delivered",
+    "Cancelled",
+  ];
+
+  // DATE RANGE OPTIONS
+  const dateRangeOptions = [
+    { label: "All", value: "all" },
+    { label: "Last 7 Days", value: "7d" },
+    { label: "Last 30 Days", value: "30d" },
+    { label: "Last 3 Months", value: "90d" },
+  ];
+
+  // FILTERED ORDERS
+  const filteredOrders = orders.filter((order) => {
+    if (selectedStatus !== "All" && order.status !== selectedStatus) {
+      return false;
+    }
+    if (selectedDateRange !== "all") {
+      const orderDate = new Date(order.createdAt);
+      const now = new Date();
+      const diffDays = (now - orderDate) / (1000 * 60 * 60 * 24);
+      const rangeDays = { "7d": 7, "30d": 30, "90d": 90 };
+      if (diffDays > rangeDays[selectedDateRange]) {
+        return false;
+      }
+    }
+    return true;
+  });
+
   // LOADING
   if (loading) {
     return (
@@ -201,32 +242,93 @@ const handleCancelOrder =
           </Link>
         </div>
 
+        {/* FILTERS */}
+        <div className="bg-white rounded-[35px] shadow-xl p-8 mb-10">
+          {/* STATUS FILTER */}
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-gray-700 mb-3">
+              Filter by Status
+            </h3>
+            <div className="flex flex-wrap gap-3">
+              {statusOptions.map((status) => (
+                <button
+                  key={status}
+                  onClick={() => setSelectedStatus(status)}
+                  className={`px-5 py-2 rounded-full font-semibold transition ${
+                    selectedStatus === status
+                      ? "bg-blue-600 text-white"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* DATE RANGE FILTER */}
+          <div>
+            <h3 className="text-lg font-semibold text-gray-700 mb-3">
+              Filter by Date
+            </h3>
+            <div className="flex flex-wrap gap-3">
+              {dateRangeOptions.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => setSelectedDateRange(option.value)}
+                  className={`px-5 py-2 rounded-full font-semibold transition ${
+                    selectedDateRange === option.value
+                      ? "bg-blue-600 text-white"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {/* EMPTY */}
-        {orders.length === 0 ? (
+        {filteredOrders.length === 0 ? (
           <div className="bg-white rounded-[35px] shadow-xl p-16 text-center">
             <FaBoxOpen className="text-8xl text-blue-600 mx-auto mb-8" />
 
             <h2 className="text-4xl font-bold mb-4">
-              No Orders Yet
+              {orders.length === 0
+                ? "No Orders Yet"
+                : "No Orders Found"}
             </h2>
 
             <p className="text-gray-500 text-lg mb-10">
-              Start shopping to see
-              your orders here.
+              {orders.length === 0
+                ? "Start shopping to see your orders here."
+                : "Try changing your filters to find orders."}
             </p>
 
-            <Link
-              to="/products"
-              className="bg-blue-600 text-white px-8 py-4 rounded-2xl hover:bg-blue-700 transition text-lg font-semibold inline-flex items-center gap-3"
-            >
-              <FaShoppingBag />
-
-              Start Shopping
-            </Link>
+            {orders.length === 0 ? (
+              <Link
+                to="/products"
+                className="bg-blue-600 text-white px-8 py-4 rounded-2xl hover:bg-blue-700 transition text-lg font-semibold inline-flex items-center gap-3"
+              >
+                <FaShoppingBag />
+                Start Shopping
+              </Link>
+            ) : (
+              <button
+                onClick={() => {
+                  setSelectedStatus("All");
+                  setSelectedDateRange("all");
+                }}
+                className="bg-blue-600 text-white px-8 py-4 rounded-2xl hover:bg-blue-700 transition text-lg font-semibold"
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="space-y-10">
-            {orders.map((order) => (
+            {filteredOrders.map((order) => (
               <div
                 key={order._id}
                 className="bg-white rounded-[35px] shadow-xl overflow-hidden"
