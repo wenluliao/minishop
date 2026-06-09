@@ -26,6 +26,10 @@ exports.addToWishlist = async (req, res) => {
   try {
     const { productId } = req.body;
 
+    if (!productId) {
+      return res.status(400).json({ message: "Product ID is required" });
+    }
+
     let wishlist = await Wishlist.findOne({
       user: req.user._id,
     });
