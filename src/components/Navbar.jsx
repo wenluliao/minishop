@@ -21,6 +21,7 @@ import {
 
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import toast from "react-hot-toast";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -62,7 +63,10 @@ const isAdmin =
   const handleSearch = (e) => {
     e.preventDefault();
 
-    if (!search.trim()) return;
+    if (!search.trim()) {
+      toast.error("Please enter a search keyword");
+      return;
+    }
 
    navigate(
   `/products?search=${search}`

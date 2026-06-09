@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import {
   FaSearch,
@@ -23,7 +23,11 @@ import { useCart } from "../context/CartContext";
 
 import API from "../services/api";
 
+const ITEMS_PER_PAGE = 8;
+
 export default function Products() {
+  const location = useLocation();
+
   // PRODUCTS
   const [products, setProducts] =
     useState([]);
@@ -47,6 +51,10 @@ export default function Products() {
   // SORT
   const [sort, setSort] =
     useState("latest");
+
+  // PAGINATION
+  const [currentPage, setCurrentPage] =
+    useState(1);
 
   // CART
   const { addToCart } = useCart();
@@ -75,6 +83,20 @@ export default function Products() {
 
     fetchProducts();
   }, []);
+
+  // READ URL SEARCH PARAM
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const urlSearch = params.get("search") || "";
+    if (urlSearch) {
+      setSearch(urlSearch);
+    }
+  }, [location.search]);
+
+  // RESET PAGE ON FILTER CHANGE
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, category, sort]);
 
   // CATEGORIES
   const categories = useMemo(
@@ -143,6 +165,17 @@ export default function Products() {
       category,
       sort,
     ]);
+
+  // PAGINATION
+  const totalPages = Math.ceil(
+    filteredProducts.length / ITEMS_PER_PAGE
+  );
+
+  const paginatedProducts =
+    filteredProducts.slice(
+      (currentPage - 1) * ITEMS_PER_PAGE,
+      currentPage * ITEMS_PER_PAGE
+    );
 
   // ADD TO CART
   const handleAddToCart = (
@@ -292,7 +325,7 @@ export default function Products() {
         {filteredProducts.length >
         0 ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {filteredProducts.map(
+            {paginatedProducts.map(
               (product) => (
                 <div
                   key={product._id}
@@ -459,6 +492,64 @@ export default function Products() {
               Try another search or
               category.
             </p>
+          </div>
+        )}
+
+        {/* PAGINATION */}
+        {totalPages > 1 && (
+          <div className="flex justify-center items-center gap-2 mt-10">
+            <button
+              onClick={() =>
+                setCurrentPage((p) =>
+                  Math.max(1, p - 1)
+                )
+              }
+              disabled={currentPage === 1}
+              className={`px-5 py-3 rounded-2xl font-semibold transition ${
+                currentPage === 1
+                  ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                  : "bg-white hover:bg-blue-50 shadow-lg"
+              }`}
+            >
+              Prev
+            </button>
+
+            {Array.from(
+              { length: totalPages },
+              (_, i) => i + 1
+            ).map((page) => (
+              <button
+                key={page}
+                onClick={() =>
+                  setCurrentPage(page)
+                }
+                className={`w-11 h-11 rounded-2xl font-semibold transition ${
+                  currentPage === page
+                    ? "bg-blue-600 text-white shadow-lg"
+                    : "bg-white hover:bg-blue-50 shadow"
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            <button
+              onClick={() =>
+                setCurrentPage((p) =>
+                  Math.min(totalPages, p + 1)
+                )
+              }
+              disabled={
+                currentPage === totalPages
+              }
+              className={`px-5 py-3 rounded-2xl font-semibold transition ${
+                currentPage === totalPages
+                  ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                  : "bg-white hover:bg-blue-50 shadow-lg"
+              }`}
+            >
+              Next
+            </button>
           </div>
         )}
       </div>

@@ -179,6 +179,10 @@ exports.searchProducts =
         req.query.q?.trim() ||
         "";
 
+      if (!keyword) {
+        return res.json([]);
+      }
+
       const products =
         await Product.find({
           $or: [
