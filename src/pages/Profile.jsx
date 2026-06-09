@@ -71,7 +71,7 @@ export default function Profile() {
           });
         } catch (error) {
           toast.error(
-            "Failed To Load Profile"
+            "加载个人资料失败"
           );
         } finally {
           setLoading(false);
@@ -108,11 +108,11 @@ export default function Profile() {
         );
 
         toast.success(
-          "Profile Updated"
+          "资料已更新"
         );
       } catch (error) {
         toast.error(
-          "Update Failed"
+          "更新失败"
         );
       } finally {
         setSaving(false);
@@ -207,7 +207,12 @@ export default function Profile() {
 
             {/* LOGOUT */}
             <button
-              onClick={logout}
+              onClick={() => {
+                logout();
+                toast.success(
+                  "已退出登录"
+                );
+              }}
               className="w-full bg-red-500 text-white py-4 rounded-2xl hover:bg-red-600 transition font-semibold flex items-center justify-center gap-3"
             >
               <FaSignOutAlt />

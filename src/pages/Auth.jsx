@@ -83,7 +83,7 @@ export default function Auth() {
       login(data.user);
 
       toast.success(
-        "Registration Successful"
+        "注册成功"
       );
 
       // ADMIN REDIRECT
@@ -99,7 +99,7 @@ export default function Auth() {
       toast.error(
         error.response?.data
           ?.message ||
-          "Registration Failed"
+          "注册失败"
       );
     } finally {
       setLoading(false);
@@ -131,7 +131,7 @@ export default function Auth() {
       login(data.user);
 
       toast.success(
-        "Login Successful"
+        "登录成功"
       );
 
       // ADMIN
@@ -147,7 +147,7 @@ export default function Auth() {
       toast.error(
         error.response?.data
           ?.message ||
-          "Invalid Credentials"
+          "账号或密码错误"
       );
     } finally {
       setLoading(false);

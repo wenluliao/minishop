@@ -22,6 +22,8 @@ import {
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 
+import toast from "react-hot-toast";
+
 export default function Navbar() {
   const navigate = useNavigate();
 
@@ -82,6 +84,8 @@ const handleLogout = () => {
   );
 
   logout();
+
+  toast.success("已退出登录");
 
   navigate("/auth");
 };
