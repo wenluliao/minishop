@@ -15,6 +15,8 @@ import { CartProvider } from "./context/CartContext";
 
 import { AuthProvider } from "./context/AuthContext";
 
+import { WishlistProvider } from "./context/WishlistContext";
+
 // TOAST
 import { Toaster } from "react-hot-toast";
 
@@ -28,8 +30,11 @@ ReactDOM.createRoot(
       <AuthProvider>
         {/* CART CONTEXT */}
         <CartProvider>
-          {/* APP */}
-          <App />
+          {/* WISHLIST CONTEXT */}
+          <WishlistProvider>
+            {/* APP */}
+            <App />
+          </WishlistProvider>
 
           {/* TOAST */}
           <Toaster
