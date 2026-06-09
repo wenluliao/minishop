@@ -406,7 +406,7 @@ const [orderCount, setOrderCount] =
                 setMobileMenu(false)
               }
             >
-              Wishlist
+              Wishlist ({wishlistCount})
             </NavLink>
 
             <NavLink

@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { FaHeart, FaShoppingCart, FaHeartBroken, FaSpinner } from "react-icons/fa";
-import toast from "react-hot-toast";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
 
