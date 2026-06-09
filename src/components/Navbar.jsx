@@ -21,6 +21,7 @@ import {
 
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import { useWishlist } from "../context/WishlistContext";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -43,6 +44,8 @@ export default function Navbar() {
   loading,
 } = useAuth();
 
+  const { wishlistCount } = useWishlist();
+
 const isAdmin =
   user?.role === "admin";
 
@@ -54,9 +57,6 @@ const isAdmin =
       item.quantity,
     0
   ) || 0;
-
-  // TEMP WISHLIST COUNT
-  const wishlistCount = 2;
 
   // SEARCH HANDLER
   const handleSearch = (e) => {
@@ -406,7 +406,7 @@ const [orderCount, setOrderCount] =
                 setMobileMenu(false)
               }
             >
-              Wishlist
+              Wishlist ({wishlistCount})
             </NavLink>
 
             <NavLink
