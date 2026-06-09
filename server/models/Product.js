@@ -40,6 +40,11 @@ const productSchema =
   default: 0,
 },
 
+      sales: {
+        type: Number,
+        default: 0,
+      },
+
       featured: {
         type: Boolean,
         default: false,

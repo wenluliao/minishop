@@ -308,6 +308,20 @@ exports.createOrder = async (
           ),
       });
 
+    //
+    // UPDATE SALES COUNT
+    //
+    for (const item of orderProducts) {
+      await Product.findByIdAndUpdate(
+        item.productId,
+        {
+          $inc: {
+            sales: item.quantity || 1,
+          },
+        }
+      );
+    }
+
     res.status(201).json(
       order
     );
@@ -804,6 +818,20 @@ exports.verifyRazorpayPayment =
               0
             ),
         });
+
+      //
+      // UPDATE SALES COUNT
+      //
+      for (const item of orderData.products) {
+        await Product.findByIdAndUpdate(
+          item.productId || item._id,
+          {
+            $inc: {
+              sales: item.quantity || 1,
+            },
+          }
+        );
+      }
 
       res.json({
         success: true,

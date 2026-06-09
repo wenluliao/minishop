@@ -46,7 +46,7 @@ export default function Products() {
 
   // SORT
   const [sort, setSort] =
-    useState("latest");
+    useState("best-selling");
 
   // CART
   const { addToCart } = useCart();
@@ -122,6 +122,14 @@ export default function Products() {
         );
 
       // SORTING
+      if (sort === "best-selling") {
+        filtered.sort(
+          (a, b) =>
+            (b.sales || 0) -
+            (a.sales || 0)
+        );
+      }
+
       if (sort === "low") {
         filtered.sort(
           (a, b) =>
@@ -270,8 +278,12 @@ export default function Products() {
                     e.target.value
                   )
                 }
-                className="border px-5 py-3 rounded-2xl outline-none"
+                className="border px-5 py-3 rounded-2xl outline-none appearance-auto cursor-pointer bg-white"
               >
+                <option value="best-selling">
+                  Best Selling
+                </option>
+
                 <option value="latest">
                   Latest
                 </option>
