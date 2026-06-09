@@ -394,10 +394,12 @@ const RAZORPAY_KEY =
                   <FaPhone className="absolute left-4 top-5 text-gray-400" />
 
                   <input
-                    type="text"
+                    type="tel"
                     name="phone"
                     placeholder="Phone Number"
                     required
+                    pattern="[6-9][0-9]{9}"
+                    maxLength={10}
                     value={
                       shippingData.phone
                     }

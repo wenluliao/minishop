@@ -306,6 +306,20 @@ exports.updateProfile =
         req.body.avatar ||
         user.avatar;
 
+      // UPDATE PHONE
+      if (req.body.phone !== undefined) {
+        const phone = req.body.phone.trim();
+        if (phone && !/^[6-9]\d{9}$/.test(phone)) {
+          return res
+            .status(400)
+            .json({
+              message:
+                "Invalid phone number. Must be a 10-digit Indian mobile number.",
+            });
+        }
+        user.phone = phone;
+      }
+
       // UPDATE PASSWORD
       if (
         req.body.password
@@ -335,6 +349,8 @@ exports.updateProfile =
 
         avatar:
           user.avatar,
+
+        phone: user.phone,
 
         role: user.role,
 

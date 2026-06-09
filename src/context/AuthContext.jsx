@@ -58,6 +58,14 @@ export const AuthProvider = ({
     setUser(userData);
   };
 
+  // UPDATE USER
+  const updateUser = (updatedData) => {
+    setUser((prev) => ({
+      ...prev,
+      ...updatedData,
+    }));
+  };
+
   // LOGOUT
   const logout = () => {
     localStorage.removeItem(
@@ -73,6 +81,8 @@ export const AuthProvider = ({
         user,
 
         login,
+
+        updateUser,
 
         logout,
 

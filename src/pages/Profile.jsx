@@ -17,6 +17,7 @@ import {
   FaSave,
   FaSignOutAlt,
   FaUserShield,
+  FaPhone,
 } from "react-icons/fa";
 
 import toast from "react-hot-toast";
@@ -28,6 +29,7 @@ import { useAuth } from "../context/AuthContext";
 export default function Profile() {
   const {
     user,
+    updateUser,
     logout,
   } = useAuth();
 
@@ -43,6 +45,8 @@ export default function Profile() {
       name: "",
 
       email: "",
+
+      phone: "",
 
       password: "",
 
@@ -63,6 +67,8 @@ export default function Profile() {
             name: data.name,
 
             email: data.email,
+
+            phone: data.phone || "",
 
             password: "",
 
@@ -101,11 +107,19 @@ export default function Profile() {
       try {
         setSaving(true);
 
-        await API.put(
-          "/users/profile",
+        const { data } =
+          await API.put(
+            "/users/profile",
 
-          profile
-        );
+            profile
+          );
+
+        updateUser({
+          name: data.name,
+          email: data.email,
+          avatar: data.avatar,
+          phone: data.phone,
+        });
 
         toast.success(
           "Profile Updated"
@@ -275,6 +289,36 @@ export default function Profile() {
                     placeholder="Enter Email"
                   />
                 </div>
+              </div>
+
+              {/* PHONE */}
+              <div>
+                <label className="font-semibold mb-3 block text-lg">
+                  Phone Number
+                </label>
+
+                <div className="relative">
+                  <FaPhone className="absolute top-1/2 -translate-y-1/2 left-5 text-gray-400" />
+
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={
+                      profile.phone
+                    }
+                    onChange={
+                      handleChange
+                    }
+                    pattern="[6-9][0-9]{9}"
+                    maxLength={10}
+                    className="w-full border-2 border-gray-200 focus:border-blue-600 outline-none px-14 py-5 rounded-2xl text-lg"
+                    placeholder="10-digit mobile number"
+                  />
+                </div>
+
+                <p className="text-sm text-gray-400 mt-2 ml-2">
+                  Enter 10-digit Indian mobile number (starting with 6-9)
+                </p>
               </div>
 
               {/* AVATAR */}
