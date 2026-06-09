@@ -716,6 +716,158 @@ exports.createRazorpayOrder =
   };
 
 //
+// EXPORT ORDERS (CSV)
+//
+exports.exportOrders =
+  async (req, res) => {
+    try {
+      const orders =
+        await Order.find()
+          .populate(
+            "user",
+            "name email"
+          )
+          .sort({
+            createdAt: -1,
+          });
+
+      // CSV headers
+      const headers = [
+        "Order ID",
+        "Date",
+        "Customer Name",
+        "Phone",
+        "Email",
+        "Address",
+        "City",
+        "State",
+        "Pincode",
+        "Country",
+        "Products",
+        "Items Count",
+        "Amount",
+        "Payment Method",
+        "Payment Status",
+        "Order Status",
+      ];
+
+      // Escape CSV field (wrap in quotes if contains comma/quote/newline)
+      const escapeCSV = (
+        field
+      ) => {
+        const str =
+          String(
+            field ?? ""
+          );
+
+        if (
+          str.includes(",") ||
+          str.includes('"') ||
+          str.includes("\n")
+        ) {
+          return `"${str.replace(
+            /"/g,
+            '""'
+          )}"`;
+        }
+
+        return str;
+      };
+
+      // Build CSV rows
+      const rows =
+        orders.map(
+          (order) => {
+            const productList =
+              order.products
+                ?.map(
+                  (p) =>
+                    `${p.title} (x${p.quantity})`
+                )
+                ?.join("; ") ||
+              "";
+
+            return [
+              order._id,
+              new Date(
+                order.createdAt
+              ).toLocaleDateString(
+                "en-IN"
+              ),
+              order.shipping
+                ?.fullName ||
+                "",
+              order.shipping
+                ?.phone ||
+                "",
+              order.user?.email ||
+                "",
+              order.shipping
+                ?.address ||
+                "",
+              order.shipping
+                ?.city ||
+                "",
+              order.shipping
+                ?.state ||
+                "",
+              order.shipping
+                ?.pincode ||
+                "",
+              order.shipping
+                ?.country ||
+                "",
+              productList,
+              order.itemsCount ||
+                0,
+              order.total || 0,
+              order.paymentMethod ||
+                "",
+              order.paymentStatus ||
+                "",
+              order.status || "",
+            ]
+              .map(escapeCSV)
+              .join(",");
+          }
+        );
+
+      const csv =
+        [
+          headers
+            .map(escapeCSV)
+            .join(","),
+          ...rows,
+        ].join("\n");
+
+      // Send as downloadable CSV
+      res.setHeader(
+        "Content-Type",
+        "text/csv; charset=utf-8"
+      );
+
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename=orders-${new Date()
+          .toISOString()
+          .slice(0, 10)}.csv`
+      );
+
+      // BOM for Excel UTF-8 compatibility
+      res.send(
+        "\uFEFF" + csv
+      );
+    } catch (error) {
+      console.log(error);
+
+      res.status(500).json({
+        message:
+          "Export Failed",
+      });
+    }
+  };
+
+//
 // VERIFY PAYMENT
 //
 exports.verifyRazorpayPayment =

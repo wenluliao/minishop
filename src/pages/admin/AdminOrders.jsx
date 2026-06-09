@@ -10,6 +10,8 @@ import {
   FaTruck,
   FaSyncAlt,
   FaRupeeSign,
+  FaFileCsv,
+  FaFileExcel,
 } from "react-icons/fa";
 
 import toast from "react-hot-toast";
@@ -27,6 +29,12 @@ export default function AdminOrders() {
 
   const [search, setSearch] =
     useState("");
+
+  const [exporting, setExporting] =
+    useState(false);
+
+  const [showExportMenu, setShowExportMenu] =
+    useState(false);
 
   //
   // FETCH ORDERS
@@ -110,6 +118,235 @@ export default function AdminOrders() {
         return "bg-blue-100 text-blue-700";
     }
   };
+
+  //
+  // ESCAPE CSV FIELD
+  //
+  const escapeCSV = (
+    field
+  ) => {
+    const str =
+      String(
+        field ?? ""
+      );
+
+    if (
+      str.includes(",") ||
+      str.includes('"') ||
+      str.includes("\n")
+    ) {
+      return `"${str.replace(
+        /"/g,
+        '""'
+      )}"`;
+    }
+
+    return str;
+  };
+
+  //
+  // EXPORT FILTERED ORDERS (CSV)
+  //
+  const handleExportCSV = () => {
+    try {
+      const headers = [
+        "Order ID",
+        "Date",
+        "Customer Name",
+        "Phone",
+        "Address",
+        "City",
+        "State",
+        "Pincode",
+        "Country",
+        "Products",
+        "Items",
+        "Amount",
+        "Payment Method",
+        "Payment Status",
+        "Status",
+      ];
+
+      const rows =
+        filteredOrders.map(
+          (order) => {
+            const productList =
+              order.products
+                ?.map(
+                  (p) =>
+                    `${p.title} (x${p.quantity})`
+                )
+                ?.join("; ") ||
+              "";
+
+            return [
+              order._id,
+              new Date(
+                order.createdAt
+              ).toLocaleDateString(
+                "en-IN"
+              ),
+              order.shipping
+                ?.fullName ||
+                "",
+              order.shipping
+                ?.phone ||
+                "",
+              order.shipping
+                ?.address ||
+                "",
+              order.shipping
+                ?.city ||
+                "",
+              order.shipping
+                ?.state ||
+                "",
+              order.shipping
+                ?.pincode ||
+                "",
+              order.shipping
+                ?.country ||
+                "",
+              productList,
+              order.itemsCount ||
+                0,
+              order.total || 0,
+              order.paymentMethod ||
+                "",
+              order.paymentStatus ||
+                "",
+              order.status || "",
+            ]
+              .map(escapeCSV)
+              .join(",");
+          }
+        );
+
+      const csv =
+        [
+          headers
+            .map(escapeCSV)
+            .join(","),
+          ...rows,
+        ].join("\n");
+
+      // BOM for Excel UTF-8
+      const blob = new Blob(
+        [
+          "\uFEFF" + csv,
+        ],
+        {
+          type: "text/csv;charset=utf-8;",
+        }
+      );
+
+      const url =
+        URL.createObjectURL(
+          blob
+        );
+
+      const link =
+        document.createElement(
+          "a"
+        );
+
+      const dateStr =
+        new Date()
+          .toISOString()
+          .slice(0, 10);
+
+      link.href = url;
+
+      link.download = `orders-${dateStr}.csv`;
+
+      link.click();
+
+      URL.revokeObjectURL(
+        url
+      );
+
+      setShowExportMenu(
+        false
+      );
+
+      toast.success(
+        `Exported ${filteredOrders.length} Orders`
+      );
+    } catch (error) {
+      console.log(error);
+
+      toast.error(
+        "Export Failed"
+      );
+    }
+  };
+
+  //
+  // EXPORT ALL ORDERS (FROM SERVER)
+  //
+  const handleExportAll =
+    async () => {
+      try {
+        setExporting(true);
+
+        const response =
+          await API.get(
+            "/orders/export",
+            {
+              responseType:
+                "blob",
+            }
+          );
+
+        const blob = new Blob(
+          [response.data],
+          {
+            type: "text/csv;charset=utf-8;",
+          }
+        );
+
+        const url =
+          URL.createObjectURL(
+            blob
+          );
+
+        const link =
+          document.createElement(
+            "a"
+          );
+
+        const dateStr =
+          new Date()
+            .toISOString()
+            .slice(0, 10);
+
+        link.href = url;
+
+        link.download = `all-orders-${dateStr}.csv`;
+
+        link.click();
+
+        URL.revokeObjectURL(
+          url
+        );
+
+        setShowExportMenu(
+          false
+        );
+
+        toast.success(
+          "All Orders Exported"
+        );
+      } catch (error) {
+        console.log(error);
+
+        toast.error(
+          "Export Failed"
+        );
+      } finally {
+        setExporting(false);
+      }
+    };
 
   //
   // FILTERED ORDERS
@@ -225,15 +462,111 @@ export default function AdminOrders() {
             </p>
           </div>
 
-          <button
-            onClick={
-              fetchOrders
-            }
-            className="bg-blue-600 text-white px-6 py-3 rounded-2xl flex items-center gap-3 hover:bg-blue-700"
-          >
-            <FaSyncAlt />
-            Refresh
-          </button>
+          <div className="flex items-center gap-3">
+            {/* EXPORT DROPDOWN */}
+            <div className="relative">
+              <button
+                onClick={() =>
+                  setShowExportMenu(
+                    !showExportMenu
+                  )
+                }
+                disabled={
+                  exporting
+                }
+                className="bg-green-600 text-white px-6 py-3 rounded-2xl flex items-center gap-3 hover:bg-green-700 disabled:opacity-50"
+              >
+                <FaFileExcel />
+
+                {exporting
+                  ? "Exporting..."
+                  : "Export"}
+              </button>
+
+              {showExportMenu && (
+                <>
+                  {/* BACKDROP */}
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() =>
+                      setShowExportMenu(
+                        false
+                      )
+                    }
+                  />
+
+                  {/* MENU */}
+                  <div className="absolute right-0 top-full mt-2 bg-white rounded-2xl shadow-xl border z-20 w-64 overflow-hidden">
+                    <button
+                      onClick={
+                        handleExportCSV
+                      }
+                      disabled={
+                        filteredOrders.length ===
+                        0
+                      }
+                      className="w-full flex items-center gap-3 px-5 py-4 hover:bg-gray-50 text-left disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <FaFileCsv className="text-green-600 text-lg" />
+
+                      <div>
+                        <p className="font-semibold">
+                          Export Filtered
+                        </p>
+
+                        <p className="text-xs text-gray-500">
+                          {
+                            filteredOrders.length
+                          }{" "}
+                          orders (current
+                          view)
+                        </p>
+                      </div>
+                    </button>
+
+                    <div className="border-t" />
+
+                    <button
+                      onClick={
+                        handleExportAll
+                      }
+                      disabled={
+                        exporting
+                      }
+                      className="w-full flex items-center gap-3 px-5 py-4 hover:bg-gray-50 text-left disabled:opacity-50"
+                    >
+                      <FaFileExcel className="text-blue-600 text-lg" />
+
+                      <div>
+                        <p className="font-semibold">
+                          Export All
+                        </p>
+
+                        <p className="text-xs text-gray-500">
+                          {
+                            orders.length
+                          }{" "}
+                          orders (from
+                          server)
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* REFRESH */}
+            <button
+              onClick={
+                fetchOrders
+              }
+              className="bg-blue-600 text-white px-6 py-3 rounded-2xl flex items-center gap-3 hover:bg-blue-700"
+            >
+              <FaSyncAlt />
+              Refresh
+            </button>
+          </div>
         </div>
 
         {/* DASHBOARD */}

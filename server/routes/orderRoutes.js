@@ -22,6 +22,7 @@ const {
   getLatestOrder,
   trackOrder,
   searchOrders,
+  exportOrders,
   createRazorpayOrder,
   verifyRazorpayPayment,
 } = require(
@@ -97,6 +98,14 @@ router.get(
   protect,
   adminOnly,
   searchOrders
+);
+
+// Export Orders (CSV)
+router.get(
+  "/export",
+  protect,
+  adminOnly,
+  exportOrders
 );
 
 // Get All Orders
