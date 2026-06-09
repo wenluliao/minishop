@@ -100,13 +100,13 @@ export const CartProvider = ({
         );
 
         toast.success(
-          "Added To Cart"
+          `${product.title} added to cart`
         );
       } catch (error) {
         console.log(error);
 
         toast.error(
-          "Add Failed"
+          "Failed to add item to cart"
         );
       }
     };
@@ -127,13 +127,13 @@ export const CartProvider = ({
         );
 
         toast.success(
-          "Removed From Cart"
+          "Item removed from cart"
         );
       } catch (error) {
         console.log(error);
 
         toast.error(
-          "Remove Failed"
+          "Failed to remove item"
         );
       }
     };
@@ -151,13 +151,13 @@ export const CartProvider = ({
         setCartItems([]);
 
         toast.success(
-          "Cart Cleared"
+          "Cart cleared successfully"
         );
       } catch (error) {
         console.log(error);
 
         toast.error(
-          "Clear Failed"
+          "Failed to clear cart"
         );
       }
     };

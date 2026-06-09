@@ -17,8 +17,6 @@ import {
   FaBoxOpen,
 } from "react-icons/fa";
 
-import toast from "react-hot-toast";
-
 import { useCart } from "../context/CartContext";
 
 import API from "../services/api";
@@ -160,10 +158,6 @@ export default function Products() {
 
       quantity: 1,
     });
-
-    toast.success(
-      "Added To Cart"
-    );
   };
 
   // LOADING

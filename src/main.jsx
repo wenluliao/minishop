@@ -33,21 +33,45 @@ ReactDOM.createRoot(
 
           {/* TOAST */}
           <Toaster
-            position="top-right"
+            position="top-center"
             reverseOrder={false}
+            gutter={10}
             toastOptions={{
               duration: 3000,
 
               style: {
-                borderRadius: "14px",
-
+                borderRadius: "16px",
                 background: "#111827",
-
                 color: "#fff",
-
-                padding: "14px 18px",
-
+                padding: "16px 20px",
                 fontSize: "15px",
+                fontWeight: "500",
+                boxShadow: "0 10px 40px rgba(0,0,0,0.2)",
+                maxWidth: "420px",
+              },
+
+              success: {
+                duration: 3000,
+                style: {
+                  background: "#065f46",
+                  color: "#fff",
+                },
+                iconTheme: {
+                  primary: "#34d399",
+                  secondary: "#065f46",
+                },
+              },
+
+              error: {
+                duration: 4000,
+                style: {
+                  background: "#991b1b",
+                  color: "#fff",
+                },
+                iconTheme: {
+                  primary: "#fca5a5",
+                  secondary: "#991b1b",
+                },
               },
             }}
           />

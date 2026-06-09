@@ -138,11 +138,11 @@ const RAZORPAY_KEY =
       );
 
       toast.success(
-        "Coupon Applied"
+        "Coupon SAVE10 applied — 10% off!"
       );
     } else {
       toast.error(
-        "Invalid Coupon"
+        "Invalid coupon code"
       );
     }
   };
@@ -167,7 +167,7 @@ const RAZORPAY_KEY =
         cartItems.length === 0
       ) {
         toast.error(
-          "Cart Is Empty"
+          "Your cart is empty"
         );
         return;
       }
@@ -216,7 +216,8 @@ const RAZORPAY_KEY =
           );
 
         toast.success(
-          "Order Placed Successfully"
+          `Order placed successfully! Total: ₹${finalTotal}`,
+          { duration: 5000 }
         );
 
         await clearCart();
@@ -284,7 +285,8 @@ const RAZORPAY_KEY =
                 );
 
               toast.success(
-                "Payment Successful"
+                "Payment successful! Your order is confirmed.",
+                { duration: 5000 }
               );
 
               await clearCart();
@@ -305,7 +307,7 @@ const RAZORPAY_KEY =
               );
 
               toast.error(
-                "Payment Verification Failed"
+                "Payment verification failed. Please contact support."
               );
             }
           },

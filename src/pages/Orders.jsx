@@ -54,7 +54,7 @@ export default function Orders() {
           setOrders(data);
         } catch (error) {
           toast.error(
-            "Failed To Load Orders"
+            "Failed to load orders"
           );
         } finally {
           setLoading(false);
@@ -93,13 +93,13 @@ const handleCancelOrder =
       );
 
       toast.success(
-        "Order Cancelled"
+        `Order #${id.slice(-6)} has been cancelled`
       );
     } catch (error) {
       toast.error(
         error?.response?.data
           ?.message ||
-          "Cancel Failed"
+          "Failed to cancel order"
       );
     }
   };
@@ -128,10 +128,6 @@ const handleCancelOrder =
             product.quantity,
         });
       }
-    );
-
-    toast.success(
-      "Products Added To Cart"
     );
 
     navigate("/cart");

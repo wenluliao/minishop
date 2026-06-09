@@ -83,7 +83,7 @@ export default function Auth() {
       login(data.user);
 
       toast.success(
-        "Registration Successful"
+        `Welcome, ${data.user.name}! Account created successfully.`
       );
 
       // ADMIN REDIRECT
@@ -99,7 +99,7 @@ export default function Auth() {
       toast.error(
         error.response?.data
           ?.message ||
-          "Registration Failed"
+          "Registration failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -131,7 +131,7 @@ export default function Auth() {
       login(data.user);
 
       toast.success(
-        "Login Successful"
+        `Welcome back, ${data.user.name}!`
       );
 
       // ADMIN
@@ -147,7 +147,7 @@ export default function Auth() {
       toast.error(
         error.response?.data
           ?.message ||
-          "Invalid Credentials"
+          "Invalid credentials. Please try again."
       );
     } finally {
       setLoading(false);
