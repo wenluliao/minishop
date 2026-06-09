@@ -23,6 +23,7 @@ import toast from "react-hot-toast";
 import API from "../services/api";
 
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 
 export default function SearchResults() {
   const location =
@@ -30,6 +31,8 @@ export default function SearchResults() {
 
   const { addToCart } =
     useCart();
+
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
 
   // QUERY
   const query =
@@ -185,7 +188,22 @@ export default function SearchResults() {
                     </Link>
 
                     {/* WISHLIST */}
-                    <button className="absolute top-4 right-4 bg-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg hover:bg-red-500 hover:text-white transition">
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (isInWishlist(product._id)) {
+                          removeFromWishlist(product._id);
+                        } else {
+                          addToWishlist(product._id);
+                        }
+                      }}
+                      className={`absolute top-4 right-4 w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition ${
+                        isInWishlist(product._id)
+                          ? "bg-red-500 text-white"
+                          : "bg-white hover:bg-red-500 hover:text-white"
+                      }`}
+                    >
                       <FaHeart />
                     </button>
                   </div>
