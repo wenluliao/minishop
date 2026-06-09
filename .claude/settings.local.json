@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"require\\(''./models/Wishlist''\\); console.log\\(''OK''\\)\")",
+      "Bash(node -e \"require\\(''./controllers/wishlistController''\\); console.log\\(''OK''\\)\")",
+      "Bash(node -e \"require\\(''./routes/wishlistRoutes''\\); console.log\\(''OK''\\)\")",
+      "Bash(npm install:*)",
+      "Bash(npx vite:*)",
+      "Bash(node -e \"require\\(''./models/Wishlist''\\); require\\(''./controllers/wishlistController''\\); require\\(''./routes/wishlistRoutes''\\); console.log\\(''All backend wishlist files OK''\\)\")"
+    ]
+  }
+}
