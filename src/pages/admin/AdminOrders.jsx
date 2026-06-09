@@ -48,7 +48,7 @@ export default function AdminOrders() {
         toast.error(
           error.response?.data
             ?.message ||
-            "Failed To Load Orders"
+            "加载订单列表失败"
         );
       } finally {
         setLoading(false);
@@ -74,7 +74,7 @@ export default function AdminOrders() {
         );
 
         toast.success(
-          "Order Updated"
+          "订单已更新"
         );
 
         fetchOrders();
@@ -82,7 +82,7 @@ export default function AdminOrders() {
         console.log(error);
 
         toast.error(
-          "Update Failed"
+          "更新失败"
         );
       }
     };

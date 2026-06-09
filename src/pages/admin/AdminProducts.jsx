@@ -49,7 +49,7 @@ const [aiLoading, setAiLoading] =
         setProducts(data);
       } catch (error) {
         toast.error(
-          "Failed To Load Products"
+          "加载商品列表失败"
         );
       } finally {
         setLoading(false);
@@ -78,7 +78,7 @@ const [aiLoading, setAiLoading] =
         );
 
         toast.success(
-          "Product Deleted"
+          "商品已删除"
         );
 
         // REMOVE UI
@@ -92,7 +92,7 @@ const [aiLoading, setAiLoading] =
         toast.error(
           error.response?.data
             ?.message ||
-            "Delete Failed"
+            "删除失败"
         );
       }
     };
@@ -123,7 +123,7 @@ const [aiLoading, setAiLoading] =
       toast.error(
         error.response?.data
           ?.message ||
-          "AI Failed"
+          "AI 操作失败"
       );
     } finally {
       setAiLoading(false);

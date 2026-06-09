@@ -91,7 +91,7 @@ export default function AdminCategories() {
         console.log(error);
 
         toast.error(
-          "Failed To Load Categories"
+          "加载分类失败"
         );
       } finally {
         setLoading(false);
@@ -126,7 +126,7 @@ export default function AdminCategories() {
           );
 
           toast.success(
-            "Category Updated"
+            "分类已更新"
           );
         } else {
           await API.post(
@@ -135,7 +135,7 @@ export default function AdminCategories() {
           );
 
           toast.success(
-            "Category Added"
+            "分类已添加"
           );
         }
 
@@ -157,7 +157,7 @@ export default function AdminCategories() {
         console.log(error);
 
         toast.error(
-          "Save Failed"
+          "保存失败"
         );
       }
     };
@@ -204,7 +204,7 @@ export default function AdminCategories() {
         );
 
         toast.success(
-          "Category Deleted"
+          "分类已删除"
         );
 
         fetchCategories();
@@ -212,7 +212,7 @@ export default function AdminCategories() {
         console.log(error);
 
         toast.error(
-          "Delete Failed"
+          "删除失败"
         );
       }
     };

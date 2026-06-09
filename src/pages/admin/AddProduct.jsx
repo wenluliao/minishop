@@ -110,7 +110,7 @@ export default function AddProduct() {
       );
 
       toast.success(
-        "Product Added Successfully"
+        "商品添加成功"
       );
 
       // REDIRECT
@@ -121,7 +121,7 @@ export default function AddProduct() {
       toast.error(
         error.response?.data
           ?.message ||
-          "Failed To Add Product"
+          "添加商品失败"
       );
     } finally {
       setLoading(false);

@@ -105,7 +105,7 @@ export default function AdminDashboard() {
           );
         } catch (error) {
           toast.error(
-            "Failed To Load Dashboard"
+            "加载仪表盘失败"
           );
         } finally {
           setLoading(false);

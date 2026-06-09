@@ -39,7 +39,7 @@ export default function AdminUsers() {
         toast.error(
           error.response?.data
             ?.message ||
-            "Failed To Load Users"
+            "加载用户列表失败"
         );
       } finally {
         setLoading(false);
@@ -68,7 +68,7 @@ export default function AdminUsers() {
         );
 
         toast.success(
-          "User Deleted"
+          "用户已删除"
         );
 
         setUsers(
@@ -81,7 +81,7 @@ export default function AdminUsers() {
         toast.error(
           error.response?.data
             ?.message ||
-            "Delete Failed"
+            "删除失败"
         );
       }
     };

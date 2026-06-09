@@ -71,7 +71,7 @@ export default function EditProduct() {
           });
         } catch (error) {
           toast.error(
-            "Failed To Load Product"
+            "加载商品失败"
           );
         } finally {
           setLoading(false);
@@ -139,7 +139,7 @@ export default function EditProduct() {
       );
 
       toast.success(
-        "Product Updated"
+        "商品已更新"
       );
 
       navigate(
@@ -149,7 +149,7 @@ export default function EditProduct() {
       toast.error(
         error.response?.data
           ?.message ||
-          "Update Failed"
+          "更新失败"
       );
     }
   };

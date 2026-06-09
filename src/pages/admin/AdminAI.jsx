@@ -32,7 +32,7 @@ export default function AdminAI() {
       if (data.success) {
         toast.success(
           data.message ||
-            "Success"
+            "AI 操作成功"
         );
 
         if (
@@ -54,7 +54,7 @@ export default function AdminAI() {
       toast.error(
         error.response?.data
           ?.message ||
-          "AI Command Failed"
+          "AI 命令执行失败"
       );
     } finally {
       setLoading(false);
