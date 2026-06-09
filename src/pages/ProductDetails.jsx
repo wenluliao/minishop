@@ -29,6 +29,7 @@ import toast from "react-hot-toast";
 import API from "../services/api";
 
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -37,6 +38,8 @@ export default function ProductDetails() {
 
   const { addToCart } =
     useCart();
+
+  const { isInWishlist, toggleWishlist } = useWishlist();
 
   // STATES
   const [loading, setLoading] =
@@ -368,7 +371,14 @@ export default function ProductDetails() {
               </button>
 
               {/* WISHLIST */}
-              <button className="border-2 border-gray-300 p-5 rounded-2xl hover:bg-gray-100 transition">
+              <button
+                onClick={() => toggleWishlist(product._id)}
+                className={`border-2 p-5 rounded-2xl transition ${
+                  isInWishlist(product._id)
+                    ? "border-red-300 bg-red-50 text-red-500"
+                    : "border-gray-300 hover:bg-gray-100"
+                }`}
+              >
                 <FaHeart className="text-2xl" />
               </button>
             </div>
