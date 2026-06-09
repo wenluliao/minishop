@@ -58,7 +58,7 @@ export default function TrackOrder() {
         toast.error(
           error?.response?.data
             ?.message ||
-            "Failed To Load Tracking"
+            "加载物流信息失败"
         );
       } finally {
         setLoading(false);

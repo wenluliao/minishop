@@ -43,7 +43,7 @@ export default function Contact() {
     console.log(formData);
 
     toast.success(
-      "Message Sent Successfully"
+      "消息已发送"
     );
 
     // RESET

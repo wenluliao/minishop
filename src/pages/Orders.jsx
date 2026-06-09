@@ -54,7 +54,7 @@ export default function Orders() {
           setOrders(data);
         } catch (error) {
           toast.error(
-            "Failed To Load Orders"
+            "加载订单失败"
           );
         } finally {
           setLoading(false);
@@ -93,13 +93,13 @@ const handleCancelOrder =
       );
 
       toast.success(
-        "Order Cancelled"
+        "订单已取消"
       );
     } catch (error) {
       toast.error(
         error?.response?.data
           ?.message ||
-          "Cancel Failed"
+          "取消订单失败"
       );
     }
   };
@@ -128,10 +128,6 @@ const handleCancelOrder =
             product.quantity,
         });
       }
-    );
-
-    toast.success(
-      "Products Added To Cart"
     );
 
     navigate("/cart");

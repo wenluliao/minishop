@@ -138,11 +138,11 @@ const RAZORPAY_KEY =
       );
 
       toast.success(
-        "Coupon Applied"
+        "优惠券已使用"
       );
     } else {
       toast.error(
-        "Invalid Coupon"
+        "无效的优惠券"
       );
     }
   };
@@ -167,7 +167,7 @@ const RAZORPAY_KEY =
         cartItems.length === 0
       ) {
         toast.error(
-          "Cart Is Empty"
+          "购物车为空"
         );
         return;
       }
@@ -216,7 +216,7 @@ const RAZORPAY_KEY =
           );
 
         toast.success(
-          "Order Placed Successfully"
+          "下单成功"
         );
 
         await clearCart();
@@ -284,7 +284,7 @@ const RAZORPAY_KEY =
                 );
 
               toast.success(
-                "Payment Successful"
+                "支付成功"
               );
 
               await clearCart();
@@ -305,7 +305,7 @@ const RAZORPAY_KEY =
               );
 
               toast.error(
-                "Payment Verification Failed"
+                "支付验证失败"
               );
             }
           },
@@ -336,7 +336,7 @@ const RAZORPAY_KEY =
       toast.error(
         error.response?.data
           ?.message ||
-          "Order Failed"
+          "下单失败"
       );
     } finally {
       setLoading(false);

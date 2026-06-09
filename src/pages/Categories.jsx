@@ -98,7 +98,7 @@ useEffect(() => {
         console.log(error);
 
         toast.error(
-          "Failed To Load Categories"
+          "加载分类失败"
         );
       } finally {
         setLoading(false);

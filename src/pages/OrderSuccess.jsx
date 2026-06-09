@@ -63,7 +63,7 @@ export default function OrderSuccess() {
           toast.error(
             error.response?.data
               ?.message ||
-              "Failed To Load Order"
+              "加载订单失败"
           );
         } finally {
           setLoading(false);
@@ -121,7 +121,7 @@ export default function OrderSuccess() {
         setCopying(true);
 
         toast.success(
-          "Order ID Copied"
+          "订单号已复制"
         );
 
         setTimeout(() => {
@@ -129,7 +129,7 @@ export default function OrderSuccess() {
         }, 2000);
       } catch {
         toast.error(
-          "Copy Failed"
+          "复制失败"
         );
       }
     };
@@ -145,7 +145,7 @@ export default function OrderSuccess() {
         );
 
         toast.success(
-          "Order Cancelled"
+          "订单已取消"
         );
 
         const { data } =
@@ -158,7 +158,7 @@ export default function OrderSuccess() {
         toast.error(
           error.response?.data
             ?.message ||
-            "Cancel Failed"
+            "取消订单失败"
         );
       }
     };
