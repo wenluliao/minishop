@@ -326,10 +326,37 @@ exports.createOrder = async (
 exports.getMyOrders =
   async (req, res) => {
     try {
+      const {
+        status,
+        startDate,
+        endDate,
+      } = req.query;
+
+      const filter = {
+        user: req.user._id,
+      };
+
+      if (status) {
+        filter.status = status;
+      }
+
+      if (startDate || endDate) {
+        filter.createdAt = {};
+
+        if (startDate) {
+          filter.createdAt.$gte =
+            new Date(startDate);
+        }
+
+        if (endDate) {
+          const end = new Date(endDate);
+          end.setHours(23, 59, 59, 999);
+          filter.createdAt.$lte = end;
+        }
+      }
+
       const orders =
-        await Order.find({
-          user: req.user._id,
-        }).sort({
+        await Order.find(filter).sort({
           createdAt: -1,
         });
 

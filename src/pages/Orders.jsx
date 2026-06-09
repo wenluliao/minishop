@@ -15,6 +15,8 @@ import {
   FaStar,
   FaShoppingBag,
   FaSpinner,
+  FaFilter,
+  FaTimes,
 } from "react-icons/fa";
 
 import {
@@ -41,28 +43,68 @@ export default function Orders() {
   const [loading, setLoading] =
     useState(true);
 
+  const [filterStatus, setFilterStatus] =
+    useState("");
+
+  const [startDate, setStartDate] =
+    useState("");
+
+  const [endDate, setEndDate] =
+    useState("");
+
   // FETCH ORDERS
+  const fetchOrders = async (params = {}) => {
+    try {
+      setLoading(true);
+
+      const query = new URLSearchParams();
+
+      if (params.status) {
+        query.set("status", params.status);
+      }
+
+      if (params.startDate) {
+        query.set("startDate", params.startDate);
+      }
+
+      if (params.endDate) {
+        query.set("endDate", params.endDate);
+      }
+
+      const queryString = query.toString();
+      const url = queryString
+        ? `/orders/my-orders?${queryString}`
+        : "/orders/my-orders";
+
+      const { data } = await API.get(url);
+      setOrders(data);
+    } catch (error) {
+      toast.error("Failed To Load Orders");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchOrders =
-      async () => {
-        try {
-          const { data } =
-            await API.get(
-              "/orders/my-orders"
-            );
-
-          setOrders(data);
-        } catch (error) {
-          toast.error(
-            "Failed To Load Orders"
-          );
-        } finally {
-          setLoading(false);
-        }
-      };
-
     fetchOrders();
   }, []);
+
+  // HANDLE FILTER
+  const handleFilter = () => {
+    fetchOrders({
+      status: filterStatus,
+      startDate,
+      endDate,
+    });
+  };
+
+  // HANDLE RESET
+  const handleReset = () => {
+    setFilterStatus("");
+    setStartDate("");
+    setEndDate("");
+    fetchOrders();
+  };
 
   // CANCEL ORDER
 const handleCancelOrder =
@@ -201,28 +243,114 @@ const handleCancelOrder =
           </Link>
         </div>
 
+        {/* FILTER BAR */}
+        <div className="bg-white rounded-[35px] shadow-xl p-8 mb-10">
+          <div className="flex items-center gap-3 mb-6">
+            <FaFilter className="text-blue-600 text-xl" />
+            <h2 className="text-2xl font-bold">Filter Orders</h2>
+          </div>
+
+          <div className="flex flex-col lg:flex-row gap-5 items-end">
+            {/* STATUS */}
+            <div className="flex-1 w-full">
+              <label className="block text-sm font-semibold text-gray-600 mb-2">
+                Order Status
+              </label>
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-lg focus:border-blue-500 focus:outline-none transition"
+              >
+                <option value="">All</option>
+                <option value="Processing">Processing</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Out For Delivery">Out For Delivery</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+
+            {/* START DATE */}
+            <div className="flex-1 w-full">
+              <label className="block text-sm font-semibold text-gray-600 mb-2">
+                Start Date
+              </label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-lg focus:border-blue-500 focus:outline-none transition"
+              />
+            </div>
+
+            {/* END DATE */}
+            <div className="flex-1 w-full">
+              <label className="block text-sm font-semibold text-gray-600 mb-2">
+                End Date
+              </label>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-lg focus:border-blue-500 focus:outline-none transition"
+              />
+            </div>
+
+            {/* BUTTONS */}
+            <div className="flex gap-3">
+              <button
+                onClick={handleFilter}
+                className="bg-blue-600 text-white px-8 py-3 rounded-2xl hover:bg-blue-700 transition font-semibold flex items-center gap-2"
+              >
+                <FaFilter />
+                Filter
+              </button>
+
+              <button
+                onClick={handleReset}
+                className="border-2 border-gray-300 px-8 py-3 rounded-2xl hover:bg-gray-100 transition font-semibold flex items-center gap-2"
+              >
+                <FaTimes />
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* EMPTY */}
         {orders.length === 0 ? (
           <div className="bg-white rounded-[35px] shadow-xl p-16 text-center">
             <FaBoxOpen className="text-8xl text-blue-600 mx-auto mb-8" />
 
             <h2 className="text-4xl font-bold mb-4">
-              No Orders Yet
+              {filterStatus || startDate || endDate
+                ? "No Matching Orders"
+                : "No Orders Yet"}
             </h2>
 
             <p className="text-gray-500 text-lg mb-10">
-              Start shopping to see
-              your orders here.
+              {filterStatus || startDate || endDate
+                ? "Try adjusting your filters."
+                : "Start shopping to see your orders here."}
             </p>
 
-            <Link
-              to="/products"
-              className="bg-blue-600 text-white px-8 py-4 rounded-2xl hover:bg-blue-700 transition text-lg font-semibold inline-flex items-center gap-3"
-            >
-              <FaShoppingBag />
-
-              Start Shopping
-            </Link>
+            {filterStatus || startDate || endDate ? (
+              <button
+                onClick={handleReset}
+                className="bg-blue-600 text-white px-8 py-4 rounded-2xl hover:bg-blue-700 transition text-lg font-semibold inline-flex items-center gap-3"
+              >
+                <FaTimes />
+                Clear Filters
+              </button>
+            ) : (
+              <Link
+                to="/products"
+                className="bg-blue-600 text-white px-8 py-4 rounded-2xl hover:bg-blue-700 transition text-lg font-semibold inline-flex items-center gap-3"
+              >
+                <FaShoppingBag />
+                Start Shopping
+              </Link>
+            )}
           </div>
         ) : (
           <div className="space-y-10">
