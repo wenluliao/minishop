@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -21,8 +22,28 @@ import {
 import toast from "react-hot-toast";
 
 import API from "../services/api";
+import LazyImage from "../components/LazyImage";
 
 import { useCart } from "../context/CartContext";
+
+// ── FRONTEND SEARCH CACHE ────────────────────────
+const frontendCache = new Map();
+const CACHE_TTL = 60 * 1000; // 60 seconds
+
+function getFrontendCache(key) {
+  const entry = frontendCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.timestamp > CACHE_TTL) {
+    frontendCache.delete(key);
+    return null;
+  }
+  return entry.data;
+}
+
+function setFrontendCache(key, data) {
+  frontendCache.set(key, { data, timestamp: Date.now() });
+}
+// ──────────────────────────────────────────────────
 
 export default function SearchResults() {
   const location =
@@ -46,8 +67,33 @@ export default function SearchResults() {
     setFilteredProducts,
   ] = useState([]);
 
-  // SEARCH PRODUCTS
+  // ABORT CONTROLLER REF
+  const abortRef = useRef(null);
+
+  // SEARCH PRODUCTS (with cache + abort)
   useEffect(() => {
+    if (!query) {
+      setFilteredProducts([]);
+      setLoading(false);
+      return;
+    }
+
+    // CHECK FRONTEND CACHE
+    const cacheKey = query.toLowerCase();
+    const cached = getFrontendCache(cacheKey);
+    if (cached) {
+      setFilteredProducts(cached);
+      setLoading(false);
+      return;
+    }
+
+    // CANCEL PREVIOUS REQUEST
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     const fetchSearch =
       async () => {
         try {
@@ -55,22 +101,30 @@ export default function SearchResults() {
 
           const { data } =
             await API.get(
-              `/products/search?q=${query}`
+              `/products/search?q=${query}`,
+              { signal: controller.signal }
             );
 
           setFilteredProducts(
             data
           );
+
+          // STORE IN CACHE
+          setFrontendCache(cacheKey, data);
         } catch (error) {
-          toast.error(
-            "Search Failed"
-          );
+          if (error.name !== "AbortError" && error.name !== "CanceledError") {
+            toast.error(
+              "Search Failed"
+            );
+          }
         } finally {
           setLoading(false);
         }
       };
 
     fetchSearch();
+
+    return () => controller.abort();
   }, [query]);
 
   // ADD TO CART

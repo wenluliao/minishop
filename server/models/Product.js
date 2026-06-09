@@ -51,6 +51,13 @@ const productSchema =
     }
   );
 
+productSchema.index({
+  title: "text",
+  category: "text",
+  brand: "text",
+  description: "text",
+});
+
 module.exports =
   mongoose.model(
     "Product",

@@ -17,6 +17,7 @@ import {
 } from "react-router-dom";
 
 import { useCart } from "../context/CartContext";
+import LazyImage from "../components/LazyImage";
 
 export default function Cart() {
   const navigate = useNavigate();

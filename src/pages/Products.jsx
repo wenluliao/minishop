@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import {
   FaSearch,
@@ -20,10 +20,15 @@ import {
 import toast from "react-hot-toast";
 
 import { useCart } from "../context/CartContext";
+import useDebounce from "../hooks/useDebounce";
 
 import API from "../services/api";
+import LazyImage from "../components/LazyImage";
 
 export default function Products() {
+  // URL SEARCH PARAMS
+  const [searchParams] = useSearchParams();
+
   // PRODUCTS
   const [products, setProducts] =
     useState([]);
@@ -36,9 +41,14 @@ export default function Products() {
   const [error, setError] =
     useState("");
 
-  // SEARCH
+  // SEARCH — initialize from URL param
   const [search, setSearch] =
-    useState("");
+    useState(
+      searchParams.get("search") || ""
+    );
+
+  // DEBOUNCED SEARCH (300ms)
+  const debouncedSearch = useDebounce(search, 300);
 
   // CATEGORY
   const [category, setCategory] =
@@ -90,23 +100,21 @@ export default function Products() {
     [products]
   );
 
-  // FILTERED PRODUCTS
+  // FILTERED PRODUCTS (uses debounced search)
   const filteredProducts =
     useMemo(() => {
       let filtered =
         products.filter(
           (product) => {
+            const query = debouncedSearch.toLowerCase();
             const matchSearch =
+              !query ||
               product.title
                 .toLowerCase()
-                .includes(
-                  search.toLowerCase()
-                ) ||
+                .includes(query) ||
               product.brand
                 .toLowerCase()
-                .includes(
-                  search.toLowerCase()
-                );
+                .includes(query);
 
             const matchCategory =
               category === "All"
@@ -139,7 +147,7 @@ export default function Products() {
       return filtered;
     }, [
       products,
-      search,
+      debouncedSearch,
       category,
       sort,
     ]);

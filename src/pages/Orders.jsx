@@ -25,6 +25,7 @@ import {
 import toast from "react-hot-toast";
 
 import API from "../services/api";
+import LazyImage from "../components/LazyImage";
 
 import { useCart } from "../context/CartContext";
 

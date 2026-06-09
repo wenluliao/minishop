@@ -1,5 +1,35 @@
 const Product = require("../models/Product");
 
+// ── SEARCH CACHE ──────────────────────────────────
+const searchCache = new Map();
+const CACHE_TTL = 60 * 1000; // 60 seconds
+const MAX_CACHE_SIZE = 100;
+
+function getCached(key) {
+  const entry = searchCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.timestamp > CACHE_TTL) {
+    searchCache.delete(key);
+    return null;
+  }
+  return entry.data;
+}
+
+function setCache(key, data) {
+  // evict oldest entries when cache is full
+  if (searchCache.size >= MAX_CACHE_SIZE) {
+    const oldest = searchCache.keys().next().value;
+    searchCache.delete(oldest);
+  }
+  searchCache.set(key, { data, timestamp: Date.now() });
+}
+
+// Invalidate cache when products change
+function invalidateSearchCache() {
+  searchCache.clear();
+}
+// ──────────────────────────────────────────────────
+
 // GET ALL PRODUCTS
 exports.getProducts = async (
   req,
@@ -88,6 +118,8 @@ exports.createProduct = async (
     res.status(201).json(
       product
     );
+
+    invalidateSearchCache();
   } catch (error) {
     res.status(500).json({
       message:
@@ -128,6 +160,8 @@ exports.updateProduct = async (
       );
 
     res.json(updatedProduct);
+
+    invalidateSearchCache();
   } catch (error) {
     res.status(500).json({
       message:
@@ -160,6 +194,8 @@ exports.deleteProduct = async (
       req.params.id
     );
 
+    invalidateSearchCache();
+
     res.json({
       message:
         "Product Deleted",
@@ -171,7 +207,7 @@ exports.deleteProduct = async (
     });
   }
 };
-// SEARCH PRODUCTS
+// SEARCH PRODUCTS (cached + text index fallback)
 exports.searchProducts =
   async (req, res) => {
     try {
@@ -179,37 +215,40 @@ exports.searchProducts =
         req.query.q?.trim() ||
         "";
 
-      const products =
-        await Product.find({
+      if (!keyword) {
+        return res.json([]);
+      }
+
+      // CHECK CACHE
+      const cacheKey = keyword.toLowerCase();
+      const cached = getCached(cacheKey);
+      if (cached) {
+        return res.json(cached);
+      }
+
+      // TRY TEXT INDEX FIRST, FALLBACK TO REGEX
+      let products;
+      try {
+        products = await Product.find({
+          $text: { $search: keyword },
+        })
+          .sort({ score: { $meta: "textScore" } })
+          .limit(50);
+      } catch {
+        // text index not available, use regex
+        products = await Product.find({
           $or: [
-            {
-              title: {
-                $regex:
-                  keyword,
-                $options:
-                  "i",
-              },
-            },
-            {
-              category: {
-                $regex:
-                  keyword,
-                $options:
-                  "i",
-              },
-            },
-            {
-              brand: {
-                $regex:
-                  keyword,
-                $options:
-                  "i",
-              },
-            },
+            { title: { $regex: keyword, $options: "i" } },
+            { category: { $regex: keyword, $options: "i" } },
+            { brand: { $regex: keyword, $options: "i" } },
           ],
-        }).sort({
-          createdAt: -1,
-        });
+        })
+          .sort({ createdAt: -1 })
+          .limit(50);
+      }
+
+      // STORE IN CACHE
+      setCache(cacheKey, products);
 
       res.json(products);
     } catch (error) {
