@@ -24,6 +24,7 @@ const {
   searchOrders,
   createRazorpayOrder,
   verifyRazorpayPayment,
+  exportOrders,
 } = require(
   "../controllers/orderController"
 );
@@ -97,6 +98,14 @@ router.get(
   protect,
   adminOnly,
   searchOrders
+);
+
+// Export Orders
+router.get(
+  "/export",
+  protect,
+  adminOnly,
+  exportOrders
 );
 
 // Get All Orders

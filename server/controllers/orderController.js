@@ -5,6 +5,7 @@ const User = require("../models/User");
 const Product = require("../models/Product");
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
+const XLSX = require("xlsx");
 
 let razorpay = null;
 
@@ -818,3 +819,93 @@ exports.verifyRazorpayPayment =
       });
     }
   };
+
+//
+// EXPORT ORDERS
+//
+exports.exportOrders = async (req, res) => {
+  try {
+    const { startDate, endDate, format } = req.query;
+
+    if (!startDate || !endDate) {
+      return res.status(400).json({
+        message: "Start date and end date are required",
+      });
+    }
+
+    const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+
+    const orders = await Order.find({
+      createdAt: { $gte: start, $lte: end },
+    })
+      .populate("user", "name email")
+      .sort({ createdAt: -1 });
+
+    const rows = orders.map((order) => ({
+      "Order ID": order._id.toString(),
+      "Order Date": new Date(order.createdAt).toLocaleDateString(),
+      "Customer Name": order.shipping?.fullName || "",
+      Phone: order.shipping?.phone || "",
+      Address: [
+        order.shipping?.address,
+        order.shipping?.city,
+        order.shipping?.state,
+      ]
+        .filter(Boolean)
+        .join(", "),
+      Pincode: order.shipping?.pincode || "",
+      Products:
+        order.products
+          ?.map((p) => `${p.title} x${p.quantity || 1}`)
+          .join(", ") || "",
+      "Items Count": order.itemsCount || 0,
+      "Total Amount": order.total || 0,
+      "Payment Method": order.paymentMethod || "",
+      "Payment Status": order.paymentStatus || "",
+      "Order Status": order.status || "",
+      "Delivered At": order.deliveredAt
+        ? new Date(order.deliveredAt).toLocaleDateString()
+        : "",
+      "Cancelled At": order.cancelledAt
+        ? new Date(order.cancelledAt).toLocaleDateString()
+        : "",
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+
+    // Auto-size columns
+    if (rows.length > 0) {
+      const colWidths = Object.keys(rows[0]).map((key) => ({
+        wch: Math.max(
+          key.length,
+          ...rows.map((r) => String(r[key] || "").length)
+        ),
+      }));
+      worksheet["!cols"] = colWidths;
+    }
+
+    const fileFormat = format === "csv" ? "csv" : "xlsx";
+    const mimeType =
+      fileFormat === "csv"
+        ? "text/csv"
+        : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    const fileName = `orders_${startDate}_to_${endDate}.${fileFormat}`;
+
+    const buffer = XLSX.write(workbook, {
+      type: "buffer",
+      bookType: fileFormat,
+    });
+
+    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+    res.setHeader("Content-Type", mimeType);
+    res.send(Buffer.from(buffer));
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Export Failed" });
+  }
+};

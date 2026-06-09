@@ -10,6 +10,7 @@ import {
   FaTruck,
   FaSyncAlt,
   FaRupeeSign,
+  FaFileExport,
 } from "react-icons/fa";
 
 import toast from "react-hot-toast";
@@ -27,6 +28,11 @@ export default function AdminOrders() {
 
   const [search, setSearch] =
     useState("");
+
+  const [exportStartDate, setExportStartDate] = useState("");
+  const [exportEndDate, setExportEndDate] = useState("");
+  const [exportFormat, setExportFormat] = useState("xlsx");
+  const [exporting, setExporting] = useState(false);
 
   //
   // FETCH ORDERS
@@ -61,6 +67,48 @@ export default function AdminOrders() {
   useEffect(() => {
     fetchOrders();
   }, []);
+
+  //
+  // EXPORT ORDERS
+  //
+  const handleExport = async () => {
+    if (!exportStartDate || !exportEndDate) {
+      toast.error("Please select start and end dates");
+      return;
+    }
+
+    try {
+      setExporting(true);
+
+      const response = await API.get("/orders/export", {
+        params: {
+          startDate: exportStartDate,
+          endDate: exportEndDate,
+          format: exportFormat,
+        },
+        responseType: "blob",
+      });
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `orders_${exportStartDate}_to_${exportEndDate}.${exportFormat}`
+      );
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+
+      toast.success("Orders exported successfully");
+    } catch (error) {
+      console.log(error);
+      toast.error("Export failed");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   //
   // UPDATE STATUS
@@ -281,6 +329,63 @@ export default function AdminOrders() {
                 processingOrders
               }
             </h2>
+          </div>
+        </div>
+
+        {/* EXPORT */}
+        <div className="bg-white rounded-3xl shadow p-6 mb-8">
+          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <FaFileExport />
+            Export Orders
+          </h3>
+
+          <div className="flex flex-wrap items-end gap-4">
+            <div>
+              <label className="block text-sm text-gray-500 mb-1">
+                Start Date
+              </label>
+              <input
+                type="date"
+                value={exportStartDate}
+                onChange={(e) => setExportStartDate(e.target.value)}
+                className="border-2 border-gray-200 px-4 py-3 rounded-xl outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-500 mb-1">
+                End Date
+              </label>
+              <input
+                type="date"
+                value={exportEndDate}
+                onChange={(e) => setExportEndDate(e.target.value)}
+                className="border-2 border-gray-200 px-4 py-3 rounded-xl outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-500 mb-1">
+                Format
+              </label>
+              <select
+                value={exportFormat}
+                onChange={(e) => setExportFormat(e.target.value)}
+                className="border-2 border-gray-200 px-4 py-3 rounded-xl outline-none focus:border-blue-500"
+              >
+                <option value="xlsx">Excel (.xlsx)</option>
+                <option value="csv">CSV (.csv)</option>
+              </select>
+            </div>
+
+            <button
+              onClick={handleExport}
+              disabled={exporting}
+              className="bg-green-600 text-white px-6 py-3 rounded-2xl flex items-center gap-2 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <FaFileExport />
+              {exporting ? "Exporting..." : "Export"}
+            </button>
           </div>
         </div>
 
