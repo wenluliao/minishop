@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//e/evaluation/project/minishop/**)",
+      "Read(//e/evaluation/project/minishop/server/**)"
+    ]
+  }
+}
