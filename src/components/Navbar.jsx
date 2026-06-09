@@ -21,6 +21,7 @@ import {
 
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import { useWishlist } from "../context/WishlistContext";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -35,6 +36,8 @@ export default function Navbar() {
 
   // CART CONTEXT
   const { cartItems } = useCart();
+
+  const { wishlistCount } = useWishlist();
 
   // AUTH CONTEXT
  const {
@@ -54,9 +57,6 @@ const isAdmin =
       item.quantity,
     0
   ) || 0;
-
-  // TEMP WISHLIST COUNT
-  const wishlistCount = 2;
 
   // SEARCH HANDLER
   const handleSearch = (e) => {
