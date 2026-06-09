@@ -100,13 +100,13 @@ export const CartProvider = ({
         );
 
         toast.success(
-          "Added To Cart"
+          "已加入购物车"
         );
       } catch (error) {
         console.log(error);
 
         toast.error(
-          "Add Failed"
+          "加购失败"
         );
       }
     };
@@ -127,13 +127,13 @@ export const CartProvider = ({
         );
 
         toast.success(
-          "Removed From Cart"
+          "已从购物车移除"
         );
       } catch (error) {
         console.log(error);
 
         toast.error(
-          "Remove Failed"
+          "移除失败"
         );
       }
     };
@@ -151,13 +151,13 @@ export const CartProvider = ({
         setCartItems([]);
 
         toast.success(
-          "Cart Cleared"
+          "购物车已清空"
         );
       } catch (error) {
         console.log(error);
 
         toast.error(
-          "Clear Failed"
+          "清空购物车失败"
         );
       }
     };

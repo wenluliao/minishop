@@ -39,15 +39,54 @@ ReactDOM.createRoot(
               duration: 3000,
 
               style: {
-                borderRadius: "14px",
+                borderRadius: "12px",
 
-                background: "#111827",
+                background: "#1f2937",
 
-                color: "#fff",
+                color: "#f9fafb",
 
-                padding: "14px 18px",
+                padding: "14px 20px",
 
                 fontSize: "15px",
+
+                fontWeight: "500",
+
+                boxShadow:
+                  "0 10px 25px rgba(0,0,0,0.2)",
+              },
+
+              success: {
+                iconTheme: {
+                  primary: "#10b981",
+
+                  secondary: "#ecfdf5",
+                },
+
+                style: {
+                  background: "#065f46",
+
+                  color: "#ecfdf5",
+
+                  border:
+                    "1px solid #059669",
+                },
+              },
+
+              error: {
+                iconTheme: {
+                  primary: "#ef4444",
+
+                  secondary: "#fef2f2",
+                },
+
+                style: {
+                  background: "#991b1b",
+
+                  color: "#fef2f2",
+
+                  border:
+                    "1px solid #dc2626",
+                },
               },
             }}
           />
