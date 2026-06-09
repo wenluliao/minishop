@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useEffect } from "react";
 import API from "../services/api";
+import toast from "react-hot-toast";
 import {
   Link,
   NavLink,
@@ -62,11 +63,14 @@ const isAdmin =
   const handleSearch = (e) => {
     e.preventDefault();
 
-    if (!search.trim()) return;
+    if (!search.trim()) {
+      toast.error("Please enter a search keyword");
+      return;
+    }
 
-   navigate(
-  `/products?search=${search}`
-);
+    navigate(
+      `/search?q=${encodeURIComponent(search.trim())}`
+    );
 
     setSearch("");
   };

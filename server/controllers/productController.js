@@ -179,47 +179,68 @@ exports.searchProducts =
         req.query.q?.trim() ||
         "";
 
-      const products =
-        await Product.find({
-          $or: [
-            {
-              title: {
-                $regex:
-                  keyword,
-                $options:
-                  "i",
-              },
-            },
-            {
-              category: {
-                $regex:
-                  keyword,
-                $options:
-                  "i",
-              },
-            },
-            {
-              brand: {
-                $regex:
-                  keyword,
-                $options:
-                  "i",
-              },
-            },
-          ],
-        }).sort({
-          createdAt: -1,
+      // Handle empty keyword - return empty results
+      if (!keyword) {
+        return res.json({
+          products: [],
+          pagination: {
+            total: 0,
+            page: 1,
+            pages: 0,
+            limit: 12
+          }
         });
+      }
 
-      res.json(products);
+      // Pagination params
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 12;
+      const skip = (page - 1) * limit;
+
+      const query = {
+        $or: [
+          {
+            title: {
+              $regex: keyword,
+              $options: "i",
+            },
+          },
+          {
+            category: {
+              $regex: keyword,
+              $options: "i",
+            },
+          },
+          {
+            brand: {
+              $regex: keyword,
+              $options: "i",
+            },
+          },
+        ],
+      };
+
+      const total = await Product.countDocuments(query);
+      const products = await Product.find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+      res.json({
+        products,
+        pagination: {
+          total,
+          page,
+          pages: Math.ceil(total / limit),
+          limit
+        }
+      });
     } catch (error) {
       console.log(error);
 
       res.status(500).json({
-        message:
-          "Search Failed",
-        error:
-          error.message,
+        message: "Search Failed",
+        error: error.message,
       });
     }
   };
