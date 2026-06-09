@@ -160,7 +160,7 @@ exports.createOrder = async (
     }
 
     //
-    // STOCK CHECK
+    // STOCK CHECK & DEDUCT — 下单时立即扣减库存，防止超卖
     //
     for (const item of products) {
       const product =
@@ -172,19 +172,30 @@ exports.createOrder = async (
       if (!product) {
         return res.status(404).json({
           message:
-            "Product Not Found",
+            "商品不存在：" + (item.title || item.productId),
         });
       }
 
-      if (
-        product.stock <
-        item.quantity
-      ) {
+      const qty = item.quantity || 1;
+
+      if (product.stock < qty) {
         return res.status(400).json({
           message:
-            `${product.title} has only ${product.stock} items left`,
+            `库存不足：「${product.title}」库存仅剩 ${product.stock} 件，您需要 ${qty} 件`,
+          productId: product._id,
+          availableStock: product.stock,
+          requestedQty: qty,
         });
       }
+    }
+
+    // 所有商品库存充足，执行扣减
+    for (const item of products) {
+      const product = await Product.findById(
+        item._id || item.productId
+      );
+      product.stock -= (item.quantity || 1);
+      await product.save();
     }
 
     //
@@ -479,9 +490,21 @@ exports.updateOrderStatus =
         order.deliveredAt =
           new Date();
 
-        //
-        // REDUCE STOCK
-        //
+        // 库存已在下单时扣减，此处无需重复操作
+      }
+
+      //
+      // CANCELLED — 管理员取消时也恢复库存
+      //
+      if (
+        status ===
+          "Cancelled" &&
+        previousStatus !==
+          "Cancelled"
+      ) {
+        order.cancelledAt =
+          new Date();
+
         for (const item of order.products) {
           const product =
             await Product.findById(
@@ -489,27 +512,10 @@ exports.updateOrderStatus =
             );
 
           if (product) {
-            product.stock =
-              Math.max(
-                0,
-                product.stock -
-                  item.quantity
-              );
-
+            product.stock += item.quantity;
             await product.save();
           }
         }
-      }
-
-      //
-      // CANCELLED
-      //
-      if (
-        status ===
-        "Cancelled"
-      ) {
-        order.cancelledAt =
-          new Date();
       }
 
       //
@@ -587,6 +593,19 @@ exports.cancelOrder =
 
       order.orderNotes =
         "Order Cancelled By User";
+
+      // 取消订单时恢复库存（下单时已扣减）
+      for (const item of order.products) {
+        const product =
+          await Product.findById(
+            item.productId
+          );
+
+        if (product) {
+          product.stock += item.quantity;
+          await product.save();
+        }
+      }
 
       await order.save();
 
@@ -753,6 +772,39 @@ exports.verifyRazorpayPayment =
             message:
               "Payment Verification Failed",
           });
+      }
+
+      // 库存检查并扣减
+      for (const item of orderData.products) {
+        const product = await Product.findById(
+          item.productId || item._id
+        );
+
+        if (!product) {
+          return res.status(404).json({
+            message:
+              "商品不存在：" + (item.title || item.productId),
+          });
+        }
+
+        if (product.stock < item.quantity) {
+          return res.status(400).json({
+            message:
+              `库存不足：「${product.title}」库存仅剩 ${product.stock} 件，您需要 ${item.quantity} 件`,
+            productId: product._id,
+            availableStock: product.stock,
+            requestedQty: item.quantity,
+          });
+        }
+      }
+
+      // 库存充足，扣减库存
+      for (const item of orderData.products) {
+        const product = await Product.findById(
+          item.productId || item._id
+        );
+        product.stock -= item.quantity;
+        await product.save();
       }
 
       const order =
