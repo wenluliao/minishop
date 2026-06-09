@@ -44,6 +44,16 @@ const productSchema =
         type: Boolean,
         default: false,
       },
+
+      averageRating: {
+        type: Number,
+        default: 0,
+      },
+
+      numReviews: {
+        type: Number,
+        default: 0,
+      },
     },
 
     {
