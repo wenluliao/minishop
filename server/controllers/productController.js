@@ -6,10 +6,36 @@ exports.getProducts = async (
   res
 ) => {
   try {
+    const sortParam =
+      req.query.sort || "sales";
+
+    let sortOption;
+
+    switch (sortParam) {
+      case "price_asc":
+        sortOption = { price: 1 };
+        break;
+      case "price_desc":
+        sortOption = { price: -1 };
+        break;
+      case "latest":
+        sortOption = {
+          createdAt: -1,
+        };
+        break;
+      case "sales":
+      default:
+        sortOption = {
+          sales: -1,
+          createdAt: -1,
+        };
+        break;
+    }
+
     const products =
-      await Product.find().sort({
-        createdAt: -1,
-      });
+      await Product.find().sort(
+        sortOption
+      );
 
     res.json(products);
   } catch (error) {
@@ -64,6 +90,7 @@ exports.createProduct = async (
       images,
       stock,
       featured,
+      sales,
     } = req.body;
 
     const product =
@@ -83,6 +110,8 @@ exports.createProduct = async (
         stock,
 
         featured,
+
+        sales,
       });
 
     res.status(201).json(

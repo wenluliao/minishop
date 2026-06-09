@@ -6,7 +6,10 @@ import {
   useState,
 } from "react";
 
-import { Link } from "react-router-dom";
+import {
+  Link,
+  useSearchParams,
+} from "react-router-dom";
 
 import {
   FaSearch,
@@ -24,6 +27,13 @@ import { useCart } from "../context/CartContext";
 import API from "../services/api";
 
 export default function Products() {
+  // URL PARAMS
+  const [searchParams] =
+    useSearchParams();
+
+  const urlCategory =
+    searchParams.get("category");
+
   // PRODUCTS
   const [products, setProducts] =
     useState([]);
@@ -42,11 +52,11 @@ export default function Products() {
 
   // CATEGORY
   const [category, setCategory] =
-    useState("All");
+    useState(urlCategory || "All");
 
   // SORT
   const [sort, setSort] =
-    useState("latest");
+    useState("sales");
 
   // CART
   const { addToCart } = useCart();
@@ -58,9 +68,16 @@ export default function Products() {
         try {
           setLoading(true);
 
+          const sortMap = {
+            sales: "sales",
+            latest: "latest",
+            low: "price_asc",
+            high: "price_desc",
+          };
+
           const { data } =
             await API.get(
-              "/products"
+              `/products?sort=${sortMap[sort] || "sales"}`
             );
 
           setProducts(data);
@@ -74,7 +91,7 @@ export default function Products() {
       };
 
     fetchProducts();
-  }, []);
+  }, [sort]);
 
   // CATEGORIES
   const categories = useMemo(
@@ -121,27 +138,13 @@ export default function Products() {
           }
         );
 
-      // SORTING
-      if (sort === "low") {
-        filtered.sort(
-          (a, b) =>
-            a.price - b.price
-        );
-      }
-
-      if (sort === "high") {
-        filtered.sort(
-          (a, b) =>
-            b.price - a.price
-        );
-      }
+      // SORTING done server-side
 
       return filtered;
     }, [
       products,
       search,
       category,
-      sort,
     ]);
 
   // ADD TO CART
@@ -272,6 +275,10 @@ export default function Products() {
                 }
                 className="border px-5 py-3 rounded-2xl outline-none"
               >
+                <option value="sales">
+                  Sales
+                </option>
+
                 <option value="latest">
                   Latest
                 </option>
