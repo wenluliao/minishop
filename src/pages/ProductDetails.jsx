@@ -87,7 +87,7 @@ export default function ProductDetails() {
           );
         } catch (error) {
           toast.error(
-            "Product Not Found"
+            "商品不存在"
           );
         } finally {
           setLoading(false);
@@ -157,30 +157,20 @@ export default function ProductDetails() {
   // ADD TO CART
   const handleAddToCart =
     async () => {
-      try {
-        await addToCart({
-          id: product._id,
+      await addToCart({
+        id: product._id,
 
-          title:
-            product.title,
+        title:
+          product.title,
 
-          price:
-            product.price,
+        price:
+          product.price,
 
-          image:
-            product.images?.[0],
+        image:
+          product.images?.[0],
 
-          quantity,
-        });
-
-        toast.success(
-          "Added To Cart"
-        );
-      } catch (error) {
-        toast.error(
-          "Add Failed"
-        );
-      }
+        quantity,
+      });
     };
 
   // BUY NOW

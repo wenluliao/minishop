@@ -32,10 +32,6 @@ export default function Products() {
   const [loading, setLoading] =
     useState(true);
 
-  // ERROR
-  const [error, setError] =
-    useState("");
-
   // SEARCH
   const [search, setSearch] =
     useState("");
@@ -65,8 +61,8 @@ export default function Products() {
 
           setProducts(data);
         } catch (error) {
-          setError(
-            "Failed to load products"
+          toast.error(
+            "加载商品失败"
           );
         } finally {
           setLoading(false);
@@ -160,10 +156,6 @@ export default function Products() {
 
       quantity: 1,
     });
-
-    toast.success(
-      "Added To Cart"
-    );
   };
 
   // LOADING
@@ -176,23 +168,6 @@ export default function Products() {
           <h2 className="text-3xl font-bold">
             Loading Products...
           </h2>
-        </div>
-      </div>
-    );
-  }
-
-  // ERROR
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="bg-white p-10 rounded-3xl shadow-xl text-center">
-          <h2 className="text-4xl font-bold text-red-500 mb-4">
-            Error
-          </h2>
-
-          <p className="text-gray-500">
-            {error}
-          </p>
         </div>
       </div>
     );

@@ -51,7 +51,7 @@ export default function Home() {
           setProducts(data);
         } catch (error) {
           toast.error(
-            "Failed To Load Products"
+            "加载商品失败"
           );
         } finally {
           setLoading(false);
@@ -73,31 +73,21 @@ export default function Home() {
 
   // ADD TO CART
   const handleAddToCart =
-    async (product) => {
-      try {
-        await addToCart({
-          id: product._id,
+    (product) => {
+      addToCart({
+        id: product._id,
 
-          title:
-            product.title,
+        title:
+          product.title,
 
-          price:
-            product.price,
+        price:
+          product.price,
 
-          image:
-            product.images?.[0],
+        image:
+          product.images?.[0],
 
-          quantity: 1,
-        });
-
-        toast.success(
-          "Added To Cart"
-        );
-      } catch (error) {
-        toast.error(
-          "Add Failed"
-        );
-      }
+        quantity: 1,
+      });
     };
 
   // LOADING
