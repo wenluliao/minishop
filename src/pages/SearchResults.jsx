@@ -220,16 +220,13 @@ export default function SearchResults() {
                     {/* RATING */}
                     <div className="flex items-center gap-1 text-yellow-500 mt-3">
                       <FaStar />
-                      <FaStar />
-                      <FaStar />
-                      <FaStar />
-                      <FaStar />
+
+                      <span className="text-gray-700 font-semibold ml-1">
+                        {(product.averageRating || 0).toFixed(1)}
+                      </span>
 
                       <span className="text-gray-500 ml-2">
-                        (
-                        {product.rating ||
-                          4.9}
-                        )
+                        ({product.numReviews || 0})
                       </span>
                     </div>
 

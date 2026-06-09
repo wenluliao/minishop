@@ -323,8 +323,11 @@ export default function Home() {
                     <FaStar />
 
                     <span className="text-gray-700 font-semibold">
-                      {product.rating ||
-                        4.8}
+                      {(product.averageRating || 0).toFixed(1)}
+                    </span>
+
+                    <span className="text-gray-500 text-sm">
+                      ({product.numReviews || 0})
                     </span>
                   </div>
 
