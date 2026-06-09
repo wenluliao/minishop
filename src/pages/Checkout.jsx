@@ -28,6 +28,8 @@ import toast from "react-hot-toast";
 
 import API from "../services/api";
 
+import OptimizedImage from "../components/OptimizedImage";
+
 import { useCart } from "../context/CartContext";
 
 export default function Checkout() {
@@ -635,12 +637,13 @@ const RAZORPAY_KEY =
                   }
                   className="flex items-center gap-4 border-b pb-5"
                 >
-                  <img
+                  <OptimizedImage
                     src={item.image}
                     alt={
                       item.title
                     }
-                    className="w-20 h-20 rounded-2xl object-cover"
+                    className="w-20 h-20 rounded-2xl"
+                    optimizedWidth={100}
                   />
 
                   <div className="flex-1">

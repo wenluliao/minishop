@@ -22,6 +22,8 @@ import AdminSidebar from "../../components/admin/AdminSidebar";
 
 import API from "../../services/api";
 
+import OptimizedImage from "../../components/OptimizedImage";
+
 export default function AdminProducts() {
   // PRODUCTS
   const [products, setProducts] =
@@ -249,7 +251,7 @@ const [aiLoading, setAiLoading] =
                       {/* PRODUCT */}
                       <td className="p-5">
                         <div className="flex items-center gap-4">
-                          <img
+                          <OptimizedImage
                             src={
                               product
                                 .images?.[0]
@@ -257,7 +259,8 @@ const [aiLoading, setAiLoading] =
                             alt={
                               product.title
                             }
-                            className="w-20 h-20 object-cover rounded-2xl"
+                            className="w-20 h-20 rounded-2xl"
+                            optimizedWidth={100}
                           />
 
                           <div>

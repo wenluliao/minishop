@@ -18,6 +18,8 @@ import AdminSidebar from "../../components/admin/AdminSidebar";
 
 import API from "../../services/api";
 
+import OptimizedImage from "../../components/OptimizedImage";
+
 export default function AdminOrders() {
   const [orders, setOrders] =
     useState([]);
@@ -431,14 +433,15 @@ export default function AdminOrders() {
                                 }
                                 className="flex items-center gap-3"
                               >
-                                <img
+                                <OptimizedImage
                                   src={
                                     product.image
                                   }
                                   alt={
                                     product.title
                                   }
-                                  className="w-12 h-12 rounded-xl object-cover"
+                                  className="w-12 h-12 rounded-xl"
+                                  optimizedWidth={60}
                                 />
 
                                 <div>

@@ -16,6 +16,8 @@ import {
   FaBox,
 } from "react-icons/fa";
 
+import OptimizedImage from "../../components/OptimizedImage";
+
 export default function AdminCategories() {
   const [categories, setCategories] =
     useState([]);
@@ -408,12 +410,13 @@ export default function AdminCategories() {
 
         {form.image && (
           <div className="mt-6">
-            <img
+            <OptimizedImage
               src={
                 form.image
               }
               alt="Preview"
-              className="h-52 rounded-2xl object-cover"
+              className="h-52 rounded-2xl"
+              optimizedWidth={400}
             />
           </div>
         )}
@@ -476,14 +479,15 @@ export default function AdminCategories() {
               }
               className="bg-white rounded-3xl shadow-xl overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all"
             >
-              <img
+              <OptimizedImage
                 src={
                   category.image
                 }
                 alt={
                   category.title
                 }
-                className="w-full h-56 object-cover"
+                className="w-full h-56"
+                optimizedWidth={400}
               />
 
               <div className="p-6">

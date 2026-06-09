@@ -29,6 +29,8 @@ import API from "../services/api";
 
 import toast from "react-hot-toast";
 
+import OptimizedImage from "../components/OptimizedImage";
+
 export default function OrderSuccess() {
   const navigate = useNavigate();
 
@@ -450,14 +452,15 @@ export default function OrderSuccess() {
                         }
                         className="bg-white p-4 rounded-2xl flex items-center gap-4"
                       >
-                        <img
+                        <OptimizedImage
                           src={
                             item.image
                           }
                           alt={
                             item.title
                           }
-                          className="w-20 h-20 rounded-xl object-cover"
+                          className="w-20 h-20 rounded-xl"
+                          optimizedWidth={100}
                         />
 
                         <div className="flex-1">

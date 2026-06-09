@@ -3,6 +3,8 @@ import API from "../../services/api";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
+import OptimizedImage from "../../components/OptimizedImage";
+
 export default function AdminAI() {
   const [command, setCommand] =
     useState("");
@@ -105,7 +107,7 @@ export default function AdminAI() {
             <div className="space-y-3">
               {response.product
                 ?.images?.[0] && (
-                <img
+                <OptimizedImage
                   src={
                     response
                       .product
@@ -116,7 +118,8 @@ export default function AdminAI() {
                       .product
                       .title
                   }
-                  className="w-48 h-48 object-cover rounded-xl border"
+                  className="w-48 h-48 rounded-xl border"
+                  optimizedWidth={200}
                 />
               )}
 

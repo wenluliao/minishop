@@ -21,6 +21,8 @@ import API from "../../services/api";
 
 import toast from "react-hot-toast";
 
+import OptimizedImage from "../../components/OptimizedImage";
+
 export default function AdminDashboard() {
   // STATES
   const [loading, setLoading] =
@@ -269,7 +271,7 @@ export default function AdminDashboard() {
                         {/* PRODUCT */}
                         <td className="py-5">
                           <div className="flex items-center gap-4">
-                            <img
+                            <OptimizedImage
                               src={
                                 product
                                   .images?.[0]
@@ -277,7 +279,8 @@ export default function AdminDashboard() {
                               alt={
                                 product.title
                               }
-                              className="w-20 h-20 rounded-2xl object-cover"
+                              className="w-20 h-20 rounded-2xl"
+                              optimizedWidth={100}
                             />
 
                             <div>

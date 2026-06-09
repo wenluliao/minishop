@@ -23,6 +23,8 @@ import API from "../services/api";
 
 import toast from "react-hot-toast";
 
+import OptimizedImage from "../components/OptimizedImage";
+
 export default function Categories() {
   const [categories, setCategories] =
     useState([]);
@@ -180,14 +182,15 @@ useEffect(() => {
               >
                 <div className="relative overflow-hidden rounded-[35px] shadow-2xl h-[380px]">
                   {/* IMAGE */}
-                  <img
+                  <OptimizedImage
                     src={
                       category.image
                     }
                     alt={
                       category.title
                     }
-                    className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
+                    className="w-full h-full"
+                    optimizedWidth={500}
                   />
 
                   {/* OVERLAY */}

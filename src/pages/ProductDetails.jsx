@@ -30,6 +30,8 @@ import API from "../services/api";
 
 import { useCart } from "../context/CartContext";
 
+import OptimizedImage from "../components/OptimizedImage";
+
 export default function ProductDetails() {
   const { id } = useParams();
 
@@ -200,10 +202,11 @@ export default function ProductDetails() {
           <div>
             {/* IMAGE */}
             <div className="bg-gray-100 rounded-[35px] overflow-hidden">
-              <img
+              <OptimizedImage
                 src={mainImage}
                 alt={product.title}
-                className="w-full h-[500px] object-cover hover:scale-105 transition duration-500"
+                className="w-full h-[500px]"
+                optimizedWidth={800}
               />
             </div>
 
@@ -444,12 +447,13 @@ export default function ProductDetails() {
                   className="bg-white rounded-[30px] overflow-hidden shadow-xl hover:shadow-2xl transition duration-300"
                 >
                   {/* IMAGE */}
-                  <img
+                  <OptimizedImage
                     src={
                       item.images?.[0]
                     }
                     alt={item.title}
-                    className="h-72 w-full object-cover"
+                    className="h-72 w-full"
+                    optimizedWidth={400}
                   />
 
                   {/* CONTENT */}

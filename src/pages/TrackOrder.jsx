@@ -25,6 +25,8 @@ import API from "../services/api";
 
 import toast from "react-hot-toast";
 
+import OptimizedImage from "../components/OptimizedImage";
+
 export default function TrackOrder() {
   const { id } = useParams();
 
@@ -385,12 +387,13 @@ export default function TrackOrder() {
                   key={index}
                   className="flex flex-col md:flex-row items-center gap-5 border rounded-2xl p-4"
                 >
-                  <img
+                  <OptimizedImage
                     src={item.image}
                     alt={
                       item.title
                     }
-                    className="w-24 h-24 object-cover rounded-xl"
+                    className="w-24 h-24 rounded-xl"
+                    optimizedWidth={100}
                   />
 
                   <div className="flex-1">

@@ -28,6 +28,8 @@ import API from "../services/api";
 
 import { useCart } from "../context/CartContext";
 
+import OptimizedImage from "../components/OptimizedImage";
+
 export default function Orders() {
   const navigate = useNavigate();
 
@@ -290,7 +292,7 @@ const handleCancelOrder =
                             className="flex flex-col md:flex-row gap-5 border-b pb-6"
                           >
                             {/* IMAGE */}
-                           <img
+                           <OptimizedImage
   src={
     product?.image ||
     "https://via.placeholder.com/300x300?text=No+Image"
@@ -298,7 +300,8 @@ const handleCancelOrder =
                               alt={
                                 product.title
                               }
-                              className="w-full md:w-32 h-32 rounded-2xl object-cover"
+                              className="w-full md:w-32 h-32 rounded-2xl"
+                              optimizedWidth={150}
                             />
 
                             {/* DETAILS */}

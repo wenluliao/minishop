@@ -18,6 +18,8 @@ import {
 
 import { useCart } from "../context/CartContext";
 
+import OptimizedImage from "../components/OptimizedImage";
+
 export default function Cart() {
   const navigate = useNavigate();
 
@@ -121,10 +123,11 @@ export default function Cart() {
                   to={`/product/${item.productId}`}
                   className="shrink-0"
                 >
-                  <img
+                  <OptimizedImage
                     src={item.image}
                     alt={item.title}
-                    className="w-full md:w-48 h-48 object-cover rounded-3xl hover:scale-105 transition duration-300"
+                    className="w-full md:w-48 h-48 rounded-3xl"
+                    optimizedWidth={200}
                   />
                 </Link>
 

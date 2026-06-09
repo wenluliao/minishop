@@ -25,6 +25,8 @@ import API from "../services/api";
 
 import { useCart } from "../context/CartContext";
 
+import OptimizedImage from "../components/OptimizedImage";
+
 export default function Home() {
   const navigate = useNavigate();
 
@@ -164,10 +166,11 @@ export default function Home() {
 
           {/* RIGHT */}
           <div className="flex justify-center">
-            <img
+            <OptimizedImage
               src="https://images.unsplash.com/photo-1523275335684-37898b6baf30"
               alt="hero"
-              className="rounded-[40px] shadow-2xl w-full max-w-xl h-[500px] object-cover"
+              className="rounded-[40px] shadow-2xl w-full max-w-xl h-[500px]"
+              optimizedWidth={600}
             />
           </div>
         </div>
@@ -287,7 +290,7 @@ export default function Home() {
                   to={`/product/${product._id}`}
                   className="overflow-hidden block"
                 >
-                  <img
+                  <OptimizedImage
                     src={
                       product
                         .images?.[0]
@@ -295,7 +298,8 @@ export default function Home() {
                     alt={
                       product.title
                     }
-                    className="h-72 w-full object-cover hover:scale-110 transition duration-500"
+                    className="h-72 w-full"
+                    optimizedWidth={400}
                   />
                 </Link>
 

@@ -23,6 +23,8 @@ import { useCart } from "../context/CartContext";
 
 import API from "../services/api";
 
+import OptimizedImage from "../components/OptimizedImage";
+
 export default function Products() {
   // PRODUCTS
   const [products, setProducts] =
@@ -303,7 +305,7 @@ export default function Products() {
                     <Link
                       to={`/product/${product._id}`}
                     >
-                      <img
+                      <OptimizedImage
                         src={
                           product
                             .images?.[0]
@@ -311,7 +313,8 @@ export default function Products() {
                         alt={
                           product.title
                         }
-                        className="w-full h-72 object-cover group-hover:scale-110 transition duration-500"
+                        className="w-full h-72"
+                        optimizedWidth={400}
                       />
                     </Link>
 
