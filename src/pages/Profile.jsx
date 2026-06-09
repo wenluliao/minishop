@@ -17,6 +17,7 @@ import {
   FaSave,
   FaSignOutAlt,
   FaUserShield,
+  FaPhone,
 } from "react-icons/fa";
 
 import toast from "react-hot-toast";
@@ -29,6 +30,7 @@ export default function Profile() {
   const {
     user,
     logout,
+    updateUser,
   } = useAuth();
 
   // STATES
@@ -47,6 +49,8 @@ export default function Profile() {
       password: "",
 
       avatar: "",
+
+      phone: "",
     });
 
   // FETCH PROFILE
@@ -68,6 +72,9 @@ export default function Profile() {
 
             avatar:
               data.avatar,
+
+            phone:
+              data.phone || "",
           });
         } catch (error) {
           toast.error(
@@ -98,21 +105,39 @@ export default function Profile() {
     async (e) => {
       e.preventDefault();
 
+      // VALIDATE PHONE
+      if (
+        profile.phone &&
+        !/^1[3-9]\d{9}$/.test(
+          profile.phone.trim()
+        )
+      ) {
+        toast.error(
+          "手机号格式不正确，请输入11位有效手机号"
+        );
+        return;
+      }
+
       try {
         setSaving(true);
 
-        await API.put(
-          "/users/profile",
+        const { data } =
+          await API.put(
+            "/users/profile",
 
-          profile
-        );
+            profile
+          );
+
+        updateUser(data);
 
         toast.success(
           "Profile Updated"
         );
       } catch (error) {
         toast.error(
-          "Update Failed"
+          error.response?.data
+            ?.message ||
+            "Update Failed"
         );
       } finally {
         setSaving(false);
@@ -295,6 +320,31 @@ export default function Profile() {
                   className="w-full border-2 border-gray-200 focus:border-blue-600 outline-none px-6 py-5 rounded-2xl text-lg"
                   placeholder="Enter Avatar URL"
                 />
+              </div>
+
+              {/* PHONE */}
+              <div>
+                <label className="font-semibold mb-3 block text-lg">
+                  Phone Number
+                </label>
+
+                <div className="relative">
+                  <FaPhone className="absolute top-1/2 -translate-y-1/2 left-5 text-gray-400" />
+
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={
+                      profile.phone
+                    }
+                    onChange={
+                      handleChange
+                    }
+                    className="w-full border-2 border-gray-200 focus:border-blue-600 outline-none px-14 py-5 rounded-2xl text-lg"
+                    placeholder="Enter Phone Number"
+                    maxLength={11}
+                  />
+                </div>
               </div>
 
               {/* PASSWORD */}

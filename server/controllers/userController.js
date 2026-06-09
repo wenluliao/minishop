@@ -306,6 +306,25 @@ exports.updateProfile =
         req.body.avatar ||
         user.avatar;
 
+      // UPDATE PHONE
+      if (
+        req.body.phone !== undefined
+      ) {
+        const phone = req.body.phone.trim();
+        if (
+          phone &&
+          !/^1[3-9]\d{9}$/.test(phone)
+        ) {
+          return res
+            .status(400)
+            .json({
+              message:
+                "手机号格式不正确，请输入11位有效手机号",
+            });
+        }
+        user.phone = phone;
+      }
+
       // UPDATE PASSWORD
       if (
         req.body.password
@@ -332,6 +351,8 @@ exports.updateProfile =
         name: user.name,
 
         email: user.email,
+
+        phone: user.phone,
 
         avatar:
           user.avatar,
